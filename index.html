@@ -35,14 +35,15 @@ body.port :is(#labels,#orders,#info,#top,#side,#bot){display:none}
 #modal .menu{display:grid;gap:8px;margin-top:14px}#modal .menu small{display:block;font-weight:400;font-size:13px;color:#d5e6da}#modal .dockhead{display:flex;justify-content:space-between;align-items:center}#modal .zones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#modal .zones button{background:#24333a;font-size:14px;padding:8px 6px}#modal .zones button.on{border-color:#ffd84d;background:#4a4320}.zones i{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#7fc4a0;vertical-align:middle}
 .buy[data-item]{cursor:pointer}.buy.sel{border-color:#ffd84d}.buy.done{opacity:.7}.buy.done span{white-space:nowrap;color:#a9e2c3}
 body.port #modal{background:none;place-items:stretch end}body.port #modal>div{width:470px;border-radius:0;border-width:0 0 0 1px;max-height:none;height:100%;background:#1b272de8}
-#runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.zones i.key{border-radius:2px;width:22px;height:10px;margin:0 6px 0 0}.key.run{background:#ffd84d}.key.land{background:repeating-linear-gradient(45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.key.alert{background:repeating-linear-gradient(-45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.zones i.key.run{background:#ffd84d}.plot em{position:absolute;right:0;top:0;padding:0 2px;font-style:normal;font-size:10px;line-height:12px;background:#d4281b;color:#fff}.plot.mag.stop{border-color:#ff4a3a;background:#a3261ae0;color:#fff}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
+#runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.zones i.key{border-radius:2px;width:22px;height:10px;margin:0 6px 0 0}.key.run{background:#ffd84d}.key.land{background:repeating-linear-gradient(45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.key.alert{background:repeating-linear-gradient(-45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.zones i.key.run{background:#ffd84d}.roadmode .plot,.roadmode #runline{pointer-events:none;opacity:.45}.roadmode .plot.post{display:none}.plot em{position:absolute;right:0;top:0;padding:0 2px;font-style:normal;font-size:10px;line-height:12px;background:#d4281b;color:#fff}.plot.mag.stop{border-color:#ff4a3a;background:#a3261ae0;color:#fff}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
 .ng{color:#ffb59d}
 </style>
 <canvas id="c"></canvas><div id="labels"></div><div id="orders"></div><div id="info"><div id="net"></div><div id="block"></div><div id="log"></div></div>
 <div id="top" class="p"><span id="time"></span><span id="score"></span><button id="launch"></button><button id="accept"></button><button id="strike"></button><button id="scramble"></button><button id="cat"></button><span class="sp"></span><button data-g="pause"></button><button data-g="speed"></button><button data-g="zones">支障エリア</button><button data-g="view"></button><button data-g="help">遊び方</button></div>
 <div id="side" class="p"></div><div id="bot" class="p"></div><div id="ghost"></div><div id="modal"></div><svg id="runs"></svg><div id="plots"></div>
 <script type="module">
-import { Sim, SPOTS, LOADS, ALERT, DEFAULT, zones, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck } from './sim.js';
+import { Sim, SPOTS, LOADS, ALERT, DEFAULT, zones, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck, ROADS } from './sim.js';
+import { graph } from './paths.js';
 import { UPGRADES, ZONES, MOVE, MAG_MOVE, load, save, offers, buy } from './upgrades.js';
 import { BLOCK, HITS_MAX, LOSS } from './orders.js';
 import { View, NET } from './view.js';
@@ -161,7 +162,7 @@ function ui(now) {
   set($('#block'), waiting && !sim.accept ? '上空で帰還機が待っています' : sim.accept && b ? `着艦できません：${b}` : sim.planes.some(p => p.scramble && p.state === 'deck' && p.why) ? sim.planes.find(p => p.scramble && p.state === 'deck' && p.why).why : sim.launchWhy ? `発艦待ち：${sim.launchWhy}` : '');
   $('[data-g=zones]').className = zoneOn ? 'on' : '';
   set($('[data-g=pause]'), paused ? '▶ 再開' : '一時停止'); set($('[data-g=speed]'), `速さ ×${speed}`); set($('[data-g=view]'), view.angle === 60 ? '真上から見る' : '斜めから見る');
-  set($('#runs'), paint ? runSvg() + postSvg() : '');
+  set($('#runs'), paint ? paint.mode === 'road' ? roadSvg() : runSvg() + postSvg() : '');
   if (paint) for (const b of $('#plots').children) { // 枠の大きさに合わせて重ねる
     if (b.id === 'runline') { const c = view.project(114, 0.2, paint.line); b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; continue; }
     if (b.dataset.post) continue; if (b.dataset.mag) { const q = MAG, c = view.project(q.x, 0.2, q.z), a = view.project(q.x + MAG.w / 2, 0.2, q.z), t = view.project(q.x, 0.2, q.z + MAG.d / 2); b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; b.style.width = Math.max(24, Math.abs(a.x - c.x) * 2) + 'px'; b.style.height = Math.max(18, Math.abs(t.y - c.y) * 2) + 'px'; continue; }
@@ -229,12 +230,17 @@ function press(t) {
     else if (d.build) build(d.build, d.kind);
     else if (d.undo) { const i = +d.undo; if (i === 2 && !port.lv.third) { paint.third = 0; paint.lifts.length = 2; } else { paint.lifts[i] = paint.base[i]; if (!i) paint.swap = port.lv.swap; } paint.sel = null; repaint(); }
     else if (d.lift) { paint.sel = paint.sel === 'lift' + d.lift ? null : 'lift' + d.lift; repaint(); }
-    else if (d.g === 'paintno') { paint = null; newSim(); harbor(); }
-    else if (d.g === 'paintok') { const l = toSpots(), lv = { ...port.lv }, c = fee(); if (c.sum > port.money) return true; if (c.sum) { port.money -= c.sum; lv.lifts = paint.lifts; if (paint.swap) lv.swap = 1; if (paint.third) lv.third = 1; if (paint.mag) lv.mag = paint.mag; } if (paint.posts) lv.posts = paint.posts; if (l.join() === DEFAULT.join()) delete lv.spots; else lv.spots = l; if (paint.line === baseLine(lv)) delete lv.line; else lv.line = paint.line; port.lv = lv; save(port); paint = null; newSim(); harbor(); }
+    else if (d.g === 'paintno') { document.body.classList.remove('roadmode'); paint = null; newSim(); harbor(); }
+    else if (d.g === 'paintok') { const l = toSpots(), lv = { ...port.lv }, c = fee(); if (c.sum > port.money) return true; if (c.sum) { port.money -= c.sum; lv.lifts = paint.lifts; if (paint.swap) lv.swap = 1; if (paint.third) lv.third = 1; if (paint.mag) lv.mag = paint.mag; } if (paint.posts) lv.posts = paint.posts; if (paint.roads) lv.roads = paint.roads; else delete lv.roads; if (l.join() === DEFAULT.join()) delete lv.spots; else lv.spots = l; if (paint.line === baseLine(lv)) delete lv.line; else lv.line = paint.line; port.lv = lv; save(port); document.body.classList.remove('roadmode'); paint = null; newSim(); harbor(); }
     else if (d.g === 'magback') { paint.mag = port.lv.mag || null; paint.sel = null; repaint(); }
     else if (d.g === 'postback') { const { [paint.sel.slice(4)]: _, ...rest } = paint.posts; paint.posts = rest; paint.sel = null; repaint(); }
     else if (d.mag || d.post) { const k = d.mag ? 'mag' : 'post' + d.post; paint.sel = paint.sel === k ? null : k; repaint(); }
     else if (d.g === 'paintline') { paint.line = baseLine(port.lv); repaint(); }
+    else if (d.mode) { paint.mode = d.mode; paint.sel = paint.from = null; repaint(); }
+    else if (d.g === 'roaddel') delRoad();
+    else if (d.g === 'pointdel') delPoint();
+    else if (d.g === 'pointadd') { const q = splitRoad(+paint.sel.slice(4), paint.hit); paint.sel = null; paint.from = null; if (q) paint.from = q; repaint(); }
+    else if (d.g === 'roadreset') { paint.roads = null; paint.sel = paint.from = null; repaint(); }
     else if (d.g === 'paintclear') { paint.list = []; paint.sel = null; repaint(); }
     else if (d.g === 'paintdel') { paint.list = paint.list.filter(q => q.k !== paint.sel); paint.sel = null; repaint(); }
     else if (d.set) { new Sim(undefined, { ...draft(), spots: SETS.find(q => q.id === d.set).spots }); paint.list = drawnList(); paint.sel = null; repaint(); }
@@ -243,7 +249,7 @@ function press(t) {
     else if (d.zone) { zone = zone?.id === d.zone ? null : ZONES.find(z => z.id === d.zone); item = null; harbor(); }
     else if (d.g === 'sail') { leavePort(); newSim(); paused = false; $('#modal').style.display = 'none'; }
     else if (d.g === 'wipe') { if (wipe) { port = { money: 0, lv: {}, runs: 0 }; save(port); } wipe = !wipe; harbor(); }
-    else if (d.buy) { wipe = false; item = d.buy; const old = port.lv, cash = port.money; stuck = ''; if (buy(port, d.buy)) { if ((port.lv.spots || port.lv.lifts || port.lv.mag) && checkPlan(port.lv).some(b => !b.warn)) { port.lv = old; port.money = cash; stuck = d.buy; } else save(port); newSim(); } harbor(); }
+    else if (d.buy) { wipe = false; item = d.buy; const old = port.lv, cash = port.money; stuck = ''; if (buy(port, d.buy)) { if ((port.lv.spots || port.lv.lifts || port.lv.mag || port.lv.roads) && checkPlan(port.lv).some(b => !b.warn)) { port.lv = old; port.money = cash; stuck = d.buy; } else save(port); newSim(); } harbor(); }
     else if (d.fold) folded = d.fold === '1' ? sim.orders.plan : null;
     else if (d.plan) { if (sim.setup) { port.start = sim.planes.map(p => p.spot); port.loads = sim.planes.map(p => p.load); save(port); } sim.orders.choose(d.plan === 'home' ? 'home' : +d.plan); } else if (d.abandon) sim.orders.abandon();
     else if (d.hoist) sim.orderHoist(d.hoist); else if (d.cancel) sim.cancel(id, +d.cancel); else if (d.dest) sim.orderMove(id, d.dest);
@@ -312,7 +318,7 @@ const ROLES = { park: '駐機', run: '発艦列', alert: '緊急発艦' };
 // 今の甲板の枠を、下書き { k, role, x, z, own } の並びに。own: 候補から動かした枠
 const drawnList = () => Object.entries(SPOTS).filter(([k]) => !fixed(k)).map(([k, s]) => ({ k, x: s.x, z: s.z, role: ROLES[s.role] ? s.role : 'park', own: !!s.free }));
 const liftList = () => LIFTS.map(l => l.edge ? { x: l.x, s: l.s, ...(l.wide ? { in: l.inset } : {}) } : { x: l.x, z: l.z });
-function openPaint() { newSim(); paint = { list: drawnList(), role: 'park', sel: null, line: port.lv.line ?? baseLine(port.lv), lifts: liftList(), mag: port.lv.mag || null, posts: port.lv.posts || null, base: liftList(), swap: port.lv.swap, third: port.lv.third }; }
+function openPaint() { newSim(); paint = { list: drawnList(), role: 'park', sel: null, line: port.lv.line ?? baseLine(port.lv), lifts: liftList(), mag: port.lv.mag || null, posts: port.lv.posts || null, roads: port.lv.roads || null, mode: 'spot', from: null, base: liftList(), swap: port.lv.swap, third: port.lv.third }; }
 const magMoved = () => { const a = paint.mag || MAG_AT, b = port.lv.mag || MAG_AT; return a.x !== b.x || a.z !== b.z; };
 // 待機所のつまみの場所。動かしている間は指の所、それ以外は班が実際に待つ所
 const squads = () => sim.vehicles.filter(v => !v.below), squadMark = v => (v.tow ? '牽' : { fuel: '給', push: '員', arm: '兵' }[v.kind]) + v.id.slice(-1), postAt = k => grab?.post === k && grab.moved ? paint.posts[k] : sim.vehicles.find(v => v.id === k).home;
@@ -373,7 +379,7 @@ const boxes = bad => { // 甲板に重ねる、つかめる枠
   const Z = zones(sim.lv).filter(o => !zoneOff.has(o.id)), tag = k => Z.filter(o => o.hits.some(h => h.k === k) && o.id !== 'run').map(o => o.name[0]).join(''), magStop = Z.some(o => o.hits.some(h => h.mag)); // 隅の札は、そこに機体がいると止まるもの
   $('#plots').innerHTML = LIFTS.map((l, i) => `<button class="plot lift ${bad.some(b => b.k === l.pad && !b.warn) ? 'ng' : ''} ${paint.sel === 'lift' + i ? 'sel' : ''}" data-lift="${i}" aria-label="${l.name}">台</button>`).join('') + `<button class="plot mag ${bad.some(b => b.k === 'mag') ? 'ng' : magStop ? 'stop' : ''} ${paint.sel === 'mag' ? 'sel' : ''}" data-mag="1" aria-label="弾の置き場">弾</button>` + squads().map(v => `<button class="plot post ${v.kind} ${paint.sel === 'post' + v.id ? 'sel' : ''}" data-post="${v.id}" aria-label="${v.name}の待機所">${squadMark(v)}</button>`).join('') + paint.list.map(q => { const ng = bad.some(b => b.k === q.k && !b.warn), w = bad.find(b => b.k === q.k && b.warn); return `<button class="plot ${q.role} ${ng ? 'ng' : w ? w.choke || w.front ? 'choke' : 'deep' : ''} ${paint.sel === q.k ? 'sel' : ''}" data-plot="${q.k}" aria-label="${SPOTS[q.k].name}">${ng ? '！' : q.role === 'run' ? SPOTS[q.k].mark : q.role === 'alert' ? '緊' : ''}${tag(q.k) ? `<em>${tag(q.k)}</em>` : ''}</button>`; }).join('') + (paint.list.some(q => q.role === 'run') ? `<button id="runline" class="${paint.sel === 'line' ? 'sel' : ''}" aria-label="滑走の線">⇕</button>` : '');
 };
-const draft = () => ({ ...port.lv, spots: toSpots(), line: paint.line, lifts: paint.lifts, mag: paint.mag || undefined, posts: paint.posts || undefined, swap: paint.swap, third: paint.third });
+const draft = () => ({ ...port.lv, spots: toSpots(), line: paint.line, lifts: paint.lifts, mag: paint.mag || undefined, posts: paint.posts || undefined, roads: paint.roads || undefined, swap: paint.swap, third: paint.third });
 function repaint() {
   const lv = draft(), all0 = checkPlan(lv).map(b => ({ ...b, name: b.name || (b.k && SPOTS[b.k].name) })), bad = all0.filter(b => !b.warn), deep = all0.filter(b => b.warn && b.k && !b.choke && !b.front), chokes = all0.filter(b => b.choke), pick = paint.list.find(q => q.k === paint.sel), role = pick ? pick.role : paint.role, li = /^lift/.test(paint.sel || '') ? +paint.sel.slice(4) : -1;
   // 下書きの甲板を見せるための仮の艦。機体は全て格納庫に入れておく
@@ -383,7 +389,19 @@ function repaint() {
   boxes(all0);
   const notes = [chokes.length ? `<b>${chokes.map(b => b.name).join('、')}</b>${chokes.length > 1 ? 'が全部埋まる' : 'に機体がいる'}と、ほかの${chokes[0].choke}枠が出入りしにくくなります。` : '', deep.length ? `<b>点線の${deep.length}枠</b>は奥まっています。まわりが埋まると出入りできません。` : '', all0.some(b => b.warn && !b.k) ? '甲板が全部埋まると、着艦した機体がエレベーターへ行けません。' : '', !drawn('run') ? '発艦列がないので、滑走発艦はできません。中央線も消えます。' : '', ...bandNotes(), ...liftNotes(lv), ...all0.filter(b => b.front).map(b => `<b>${b.name}</b>に機体がいると、${b.front}へ機体を載せられません。`), !drawn('alert') ? '艦橋脇の枠がないので、緊急発艦はできません。' : '', Object.values(SPOTS).filter(s => s.x > 0 && ['fore', 'mid', 'alert', 'bow'].includes(s.role)).length < 3 ? '前寄りの枠が少ないので、着艦した機体の行き場がなくなりやすい並びです。' : ''].filter(x => x);
   const cost = fee(), short = cost.sum > port.money, L = LIFTS[li], moved = L && (!paint.base[li] || JSON.stringify(paint.base[li]) !== JSON.stringify(paint.lifts[li]));
-  modal(`<div class="dockhead"><h1>甲板の塗り直しと台の移設</h1><button class="sub" data-g="paintno">やめる</button></div><p>甲板を押すと枠を置き、枠を<b>ドラッグすると動かせます</b>。近くの枠には自動でそろいます。${drawn('run') ? '艦首の<b>⇕</b>をドラッグすると、滑走の線が左右に動きます。' : ''}ここまではお金がかかりません。</p>
+  document.body.classList.toggle('roadmode', paint.mode === 'road');
+  const tabs = `<div class="zones"><button data-mode="spot" class="${paint.mode === 'spot' ? 'on' : ''}">枠と台</button><button data-mode="road" class="${paint.mode === 'road' ? 'on' : ''}">通路</button></div>`, ng = bad.length ? `<p class="ng"><b>この並びでは塗れません</b></p><ul class="ng">${bad.map(b => `<li>${b.k ? b.name + '：' : ''}${b.why}</li>`).join('')}</ul>` : '';
+  const done = `<div class="menu"><button data-g="paintok" ${bad.length || short ? 'disabled' : ''}>${cost.sum ? `${cost.sum.toLocaleString()}を払って工事する` : 'この並びで塗る'}</button></div>`;
+  if (paint.mode === 'road') {
+    const picked = /^road/.test(paint.sel || ''), hub = paint.from ? touching(paint.from).length : 0;
+    modal(`<div class="dockhead"><h1>甲板の塗り直しと台の移設</h1><button class="sub" data-g="paintno">やめる</button></div>${tabs}
+<p><b>${paint.from ? hub ? '点を選びました。別の所を押すと、ここから道が引けます（Escで取り消し）' : '終点を押してください（Escで取り消し）' : picked ? '選んだ道は、ドラッグで動かすか、消せます' : '始点を押し、次に終点を押すと道が引けます'}</b></p>
+<ul><li>始点から終点まで<b>ドラッグしても</b>引けます。中間の点は自動で並びます。</li><li><b>大きい点をドラッグ</b>すると動かせます。端が重なった道は、一緒に動きます。</li><li><b>小さい点をドラッグ</b>すると、そこに点が増えて道が曲がります。</li><li>点を押して別の点を押すと、<b>その2点をつなぎます</b>。</li><li>近くの点・枠・道には吸い付きます。枠や台への出入りと、並んだ道どうし（水色の細い線）は自動でつながります。</li><li><b style="color:#ff7a6a">赤い点</b>は、そこの枠に機体がいる間は通れません。</li></ul>
+<div class="zones">${hub ? `<button data-g="pointdel" style="grid-column:1/-1">この点を消す（Delete）<br><small>${hub === 2 ? '前後の道は1本につながります' : hub === 1 ? 'この点で終わる道も消えます' : `ここに集まる${hub}本の道も消えます`}</small></button>` : ''}${picked ? '<button data-g="pointadd">押した所に点を足す</button><button data-g="roaddel">この道を消す（Delete）</button>' : ''}${paint.roads ? '<button data-g="roadreset" style="grid-column:1/-1">最初の通路に戻す</button>' : ''}</div>
+<p>通路は無料です。</p>${ng}${chokes.length || deep.length ? `<ul>${notes.slice(0, (chokes.length > 0) + (deep.length > 0)).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${done}`);
+    return;
+  }
+  modal(`<div class="dockhead"><h1>甲板の塗り直しと台の移設</h1><button class="sub" data-g="paintno">やめる</button></div>${tabs}<p>甲板を押すと枠を置き、枠を<b>ドラッグすると動かせます</b>。近くの枠には自動でそろいます。${drawn('run') ? '艦首の<b>⇕</b>をドラッグすると、滑走の線が左右に動きます。' : ''}ここまではお金がかかりません。</p>
 <p><b>「台」</b>（エレベーター）もドラッグで動かせます。移設は<b>1基${MOVE.toLocaleString()}</b>で、下のボタンで決めるまでは払いません。</p>
 <p><b>「弾」</b>（弾の置き場）も、甲板の好きな所へ動かせます。移設は<b>${MAG_MOVE.toLocaleString()}</b>。丸いつまみは、<b>各班の待機所</b>です。1班ずつ、無料で動かせます（給＝給油班、員＝甲板員、兵＝兵装班、牽＝牽引車）。</p>
 <p>支障エリア（押すと消せます）</p><div class="zones" style="grid-template-columns:1fr 1fr 1fr">${zones(lv).map(o => `<button data-g="zone" data-k="${o.id}" class="${zoneOff.has(o.id) ? '' : 'on'}"><i class="key ${o.id}"></i>${o.name}</button>`).join('')}</div>${zoneNotes(lv)}
@@ -414,9 +432,70 @@ function setLift(i, x, z, snap) {
 }
 function setMag(x, z) { const p = onDeck(draft(), { x: Math.round(x), z: Math.round(z * 2) / 2 }), old = paint.mag || MAG_AT; if (p.x === old.x && p.z === old.z) return false; paint.mag = p; return true; }
 function setPost(k, x, z) { x = clamp(Math.round(x), -110, 104); paint.posts = { ...paint.posts, [k]: { x, z: z < 0 && x > 22 ? clamp(Math.round(z), -26, -17) : clamp(Math.round(z), 10, 23) } }; return true; }
+// ---- 通路の編集 ----
+// 道は [x1, z1, x2, z2]。同じ位置の端は1つの点として一緒に動く。中間の点は自動で並ぶ
+const roads = () => paint.roads || ROADS, edit = () => paint.roads ??= ROADS.map(r => [...r]);
+const ends = () => { const out = []; for (const r of roads()) for (const e of [0, 2]) if (!out.some(q => q.x === r[e] && q.z === r[e + 1])) out.push({ x: r[e], z: r[e + 1] }); return out; };
+const pxOf = q => view.project(q.x, 0.2, q.z), onto = (r, x, z) => { const [a, b, c, d] = r, t = clamp(((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1), 0, 1); return { x: a + (c - a) * t, z: b + (d - b) * t }; };
+const nearEnd = (px, py) => ends().map(q => { const s = pxOf(q); return { q, d: Math.hypot(s.x - px, s.y - py) }; }).filter(o => o.d < 13).sort((a, b) => a.d - b.d)[0]?.q;
+const nearRoad = (px, py) => { const at = view.deckAt(px, py), l = roads().map((r, i) => { const s = pxOf(onto(r, at.x, at.z)); return { i, d: Math.hypot(s.x - px, s.y - py) }; }).filter(o => o.d < 8).sort((a, b) => a.d - b.d)[0]; return l ? l.i : -1; };
+// 点の吸い付き。ほかの端、枠・台・カタパルト、ほかの道の順。どれも遠ければ0.5m刻みで、もう一方の端 other と横並びにそろえる。skip: 動かしている点と道
+function stick(x, z, other, skip = {}) {
+  const near = l => l.map(q => ({ q, d: Math.hypot(q.x - x, q.z - z) })).filter(o => o.d < 2.5).sort((a, b) => a.d - b.d)[0]?.q, lv = port.lv;
+  const end = near(ends().filter(q => !(skip.x === q.x && skip.z === q.z))); if (end) return { x: end.x, z: end.z };
+  const thing = near(Object.values(SPOTS).filter(s => !['edge', 'below'].includes(s.role) && s.need.every(n => lv[n])).concat(LIFTS.filter(l => !l.edge))); if (thing) return { x: thing.x, z: thing.z };
+  const road = near(roads().filter((r, i) => !(skip.on || []).includes(i)).map(r => onto(r, x, z))); if (road) return { x: Math.round(road.x * 10) / 10, z: Math.round(road.z * 10) / 10 };
+  x = clamp(Math.round(x), -113, 113); z = Math.round(z * 2) / 2; if (other && Math.abs(z - other.z) < 1.2) z = other.z;
+  return { x, z: clamp(z, 3 - deckHalf(lv, -1, x, 2), deckHalf(lv, 1, x, 2) - 3) + 0 };
+}
+function addRoad(a, b) { paint.from = null; if (Math.hypot(a.x - b.x, a.z - b.z) >= 3 && !roads().some(r => (r[0] === a.x && r[1] === a.z && r[2] === b.x && r[3] === b.z) || (r[2] === a.x && r[3] === a.z && r[0] === b.x && r[1] === b.z))) { edit().push([a.x, a.z, b.x, b.z]); paint.sel = 'road' + (paint.roads.length - 1); } repaint(); }
+function delRoad() { const i = +(/^road(\d+)/.exec(paint.sel || '')?.[1] ?? -1); if (i < 0) return; edit().splice(i, 1); paint.sel = null; repaint(); }
+// 中間の小さい点
+const beads = r => { const n = Math.max(1, Math.round(Math.hypot(r[2] - r[0], r[3] - r[1]) / 8)); return Array.from({ length: n - 1 }, (_, i) => ({ x: r[0] + (r[2] - r[0]) * (i + 1) / n, z: r[1] + (r[3] - r[1]) * (i + 1) / n })); };
+const touching = q => roads().flatMap((r, i) => (r[0] === q.x && r[1] === q.z) || (r[2] === q.x && r[3] === q.z) ? [i] : []);
+// 道の途中に点を足して、2本に分ける
+function splitRoad(i, q) { const r = edit()[i], p = { x: Math.round(q.x * 10) / 10 + 0, z: Math.round(q.z * 10) / 10 + 0 }; if (Math.min(Math.hypot(p.x - r[0], p.z - r[1]), Math.hypot(p.x - r[2], p.z - r[3])) < 1) return null; paint.roads.splice(i, 1, [r[0], r[1], p.x, p.z], [p.x, p.z, r[2], r[3]]); return p; }
+// 点を消す。2本の間の点なら1本につなぎ直し、そうでなければ、つながる道ごと消える
+function delPoint() {
+  const q = paint.from; if (!q) return; const on = touching(q); paint.from = null; if (!on.length) return repaint();
+  const far = on.map(i => { const r = roads()[i]; return r[0] === q.x && r[1] === q.z ? [r[2], r[3]] : [r[0], r[1]]; }), R = edit(), i0 = on[0]; for (const i of [...on].reverse()) R.splice(i, 1);
+  const same = far.length === 2 && R.some(r => [[0, 1], [1, 0]].some(([a, b]) => r[0] === far[a][0] && r[1] === far[a][1] && r[2] === far[b][0] && r[3] === far[b][1]));
+  if (far.length === 2 && !same && Math.hypot(far[0][0] - far[1][0], far[0][1] - far[1][1]) >= 1) R.splice(i0, 0, [...far[0], ...far[1]]); repaint();
+}
+function roadDown(e, at) {
+  const q = nearEnd(e.clientX, e.clientY), i = q ? -1 : nearRoad(e.clientX, e.clientY), base = { px: e.clientX, py: e.clientY, moved: false };
+  if (q) grab = { ...base, road: 'pt', q, dx: q.x - at.x, dz: q.z - at.z, on: roads().flatMap((r, i) => (r[0] === q.x && r[1] === q.z) || (r[2] === q.x && r[3] === q.z) ? [i] : []), was: JSON.stringify(paint.roads) };
+  else if (i >= 0) { const bead = beads(roads()[i]).find(q => { const s = pxOf(q); return Math.hypot(s.x - e.clientX, s.y - e.clientY) < 8; }); grab = { ...base, road: 'line', i, at, bead, r: [...roads()[i]] }; }
+  else grab = { ...base, road: 'new', a: paint.from || stick(at.x, at.z) };
+}
+function roadMove(at) {
+  if (grab.bead) { const q = splitRoad(grab.i, grab.bead); if (q) { grab.road = 'pt'; grab.q = q; grab.dx = q.x - grab.at.x; grab.dz = q.z - grab.at.z; grab.on = touching(q); } grab.bead = null; } // 小さい点を引っぱると、そこで道が曲がる
+  if (grab.road === 'pt') { const { q } = grab, r = roads()[grab.on[0]], other = r && (r[0] === q.x && r[1] === q.z ? { x: r[2], z: r[3] } : { x: r[0], z: r[1] }), t = stick(at.x + grab.dx, at.z + grab.dz, other, { ...q, on: grab.on }); if (t.x === q.x && t.z === q.z) return; for (const r of edit()) for (const e of [0, 2]) if (r[e] === q.x && r[e + 1] === q.z) { r[e] = t.x; r[e + 1] = t.z; } grab.q = t; boxes(checkPlan(draft(), true)); }
+  else if (grab.road === 'line') { const { r } = grab, dx = Math.round(at.x - grab.at.x), dz = Math.round((at.z - grab.at.z) * 2) / 2, ok = (x, z) => Math.abs(x) <= 113 && z >= 3 - deckHalf(port.lv, -1, x, 2) && z <= deckHalf(port.lv, 1, x, 2) - 3; if (!ok(r[0] + dx, r[1] + dz) || !ok(r[2] + dx, r[3] + dz)) return; edit()[grab.i] = [r[0] + dx, r[1] + dz, r[2] + dx, r[3] + dz]; boxes(checkPlan(draft(), true)); }
+  else grab.b = stick(at.x, at.z, grab.a);
+}
+// 動かさずに離した時は、押しただけ。始点を決め、次に押した所を終点にする
+function roadUp(g, e) {
+  const from = paint.from, at = view.deckAt(e.clientX, e.clientY);
+  if (g.moved) { if (g.road === 'new' && g.b) return addRoad(g.a, g.b); if (g.road === 'pt') for (let i = paint.roads?.length - 1; i >= 0; i--) { const r = paint.roads[i]; if (Math.hypot(r[0] - r[2], r[1] - r[3]) < 1) paint.roads.splice(i, 1); } paint.sel = g.road === 'line' ? 'road' + g.i : null; if (g.road === 'line') paint.hit = onto(roads()[g.i], at.x, at.z); return repaint(); }
+  if (g.road === 'pt') { if (from && (from.x !== g.q.x || from.z !== g.q.z)) return addRoad(from, g.q); paint.from = from ? null : { ...g.q }; paint.sel = null; return repaint(); }
+  if (g.road === 'line') { if (from) return addRoad(from, stick(at.x, at.z, from)); paint.sel = 'road' + g.i; paint.hit = onto(roads()[g.i], at.x, at.z); return repaint(); }
+  if (from) return addRoad(from, stick(at.x, at.z, from)); if (paint.sel) { paint.sel = null; return repaint(); } if (Math.abs(at.x) > 118 || at.z > 24 || at.z < -deckHalf(port.lv, -1, clamp(at.x, -118, 118), 1)) return; paint.from = g.a; repaint();
+}
+// 細い線は自動でつながる出入りの道。赤い点は、そこの枠に機体がいると通れない所
+function roadSvg() {
+  const { nodes, links } = graph(), line = (a, b, s) => { const p = pxOf(a), q = pxOf(b); return `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" ${s}/>`; }, dot = (q, r, s) => { const p = pxOf(q); return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" ${s}/>`; }, L = roads(), P = Object.values(SPOTS).filter(s => !['below', 'edge', 'cat'].includes(s.role));
+  let h = '<g stroke="#5fe0ff" stroke-opacity=".28">' + links.map(([a, b]) => line(a, b, '')).join('') + '</g>' + L.map((r, i) => line({ x: r[0], z: r[1] }, { x: r[2], z: r[3] }, `stroke="${paint.sel === 'road' + i ? '#fff' : '#ffe14d'}" stroke-width="${paint.sel === 'road' + i ? 5 : 3}" stroke-linecap="round"`)).join('');
+  for (const r of L) { for (const q of beads(r)) { h += dot(q, 3.2, `fill="${P.some(s => Math.abs(s.x - q.x) < 9.3 && Math.abs(s.z - q.z) < 4.8) ? '#ff5a4a' : '#ffe14d'}"`); } }
+  h += ends().map(q => dot(q, 7, 'fill="#1b272d" stroke="#ffe14d" stroke-width="3"')).join('');
+  if (/^road/.test(paint.sel || '') && paint.hit && !grab) h += dot(paint.hit, 5, 'fill="none" stroke="#fff" stroke-width="2"');
+  const a = grab?.road === 'new' ? grab.a : paint.from, b = grab?.road === 'new' ? grab.moved && grab.b : paint.from && paint.hover; if (a) h += (b ? line(a, b, 'stroke="#fff" stroke-width="3" stroke-dasharray="8 6"') + dot(b, 7, 'fill="#fff"') : '') + dot(a, 9, 'fill="#fff" stroke="#c2452f" stroke-width="3"');
+  return h;
+}
 let grab = null; // つかんでいる枠か、滑走の線か、台か、弾の置き場か、待機所
 addEventListener('pointerdown', e => {
   if (!paint || e.button) return;
+  if (paint.mode === 'road') { if (!['c', 'modal'].includes(e.target.id)) return; e.stopImmediatePropagation(); e.preventDefault(); document.activeElement?.blur?.(); roadDown(e, view.deckAt(e.clientX, e.clientY)); return; }
   const b = e.target.closest?.('.plot,#runline'); if (!b && !['c', 'modal'].includes(e.target.id)) return; // 母港では、何もない所は #modal が受ける
   e.stopImmediatePropagation(); e.preventDefault(); document.activeElement?.blur?.(); const at = view.deckAt(e.clientX, e.clientY);
   if (b?.id === 'runline') { grab = { line: true, dz: paint.line - at.z, px: e.clientX, py: e.clientY, moved: false }; return; }
@@ -429,9 +508,11 @@ addEventListener('pointerdown', e => {
   paint.list.push({ k: 'X' + i, role: paint.role, ...snap(null, at.x, at.z), own: true }); repaint();
 }, true);
 addEventListener('pointermove', e => {
+  if (paint?.from && !grab) { const at = view.deckAt(e.clientX, e.clientY); paint.hover = stick(at.x, at.z, paint.from); }
   if (!grab) return; e.stopImmediatePropagation();
   if (!grab.moved && Math.hypot(e.clientX - grab.px, e.clientY - grab.py) < 4) return;
   grab.moved = true; const at = view.deckAt(e.clientX, e.clientY);
+  if (grab.road) { roadMove(at); return; }
   if (grab.line) { if (setLine(at.z + grab.dz)) boxes(checkPlan(draft(), true)); return; }
   if (grab.lift !== undefined) { if (setLift(grab.lift, at.x + grab.dx, at.z + grab.dz, true)) boxes(checkPlan(draft(), true)); return; }
   if (grab.mag) { if (setMag(at.x + grab.dx, at.z + grab.dz)) boxes(checkPlan(draft(), true)); return; }
@@ -439,11 +520,12 @@ addEventListener('pointermove', e => {
   const t = snap(grab.q.k, at.x + grab.dx, at.z + grab.dz);
   if (move(grab.q, t.x, t.z)) boxes(checkPlan(draft(), true));
 }, true);
-const drop = e => { if (!grab) return; e.stopImmediatePropagation(); const g = grab; grab = null; if (g.line) { paint.sel = g.moved || paint.sel !== 'line' ? 'line' : null; repaint(); return; } if (g.lift !== undefined || g.mag || g.post) { const k = g.mag ? 'mag' : g.post ? 'post' + g.post : 'lift' + g.lift; paint.sel = g.moved || paint.sel !== k ? k : null; repaint(); return; } paint.sel = g.moved || paint.sel !== g.q.k ? g.q.k : null; repaint(); };
+const drop = e => { if (!grab) return; e.stopImmediatePropagation(); const g = grab; grab = null; if (g.road) { roadUp(g, e); return; } if (g.line) { paint.sel = g.moved || paint.sel !== 'line' ? 'line' : null; repaint(); return; } if (g.lift !== undefined || g.mag || g.post) { const k = g.mag ? 'mag' : g.post ? 'post' + g.post : 'lift' + g.lift; paint.sel = g.moved || paint.sel !== k ? k : null; repaint(); return; } paint.sel = g.moved || paint.sel !== g.q.k ? g.q.k : null; repaint(); };
 addEventListener('pointerup', drop, true); addEventListener('pointercancel', drop, true);
 addEventListener('keydown', e => {
   if (!paint) return; const q = paint.list.find(q => q.k === paint.sel), d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[e.key]; // 艦首は画面の左
   if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();
+  if (paint.mode === 'road') { if (e.key === 'Delete' || e.key === 'Backspace') paint.from ? delPoint() : delRoad(); else if (e.key === 'Escape') { paint.sel = paint.from = null; repaint(); } return; }
   if (paint.sel === 'line' && d) { e.preventDefault(); if (d[1] && setLine(paint.line + d[1])) repaint(); return; }
   if (/^lift/.test(paint.sel || '') && d) { e.preventDefault(); const i = +paint.sel.slice(4), l = LIFTS[i]; if (setLift(i, l.x + d[0], l.z + d[1] * (l.edge ? 30 * (l.wide ? 1 : 0) : 1))) repaint(); return; }
   if (paint.sel === 'mag' && d) { e.preventDefault(); if (setMag(MAG.x + d[0], MAG.z + d[1])) repaint(); return; }

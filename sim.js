@@ -2,7 +2,7 @@
 // 座標はメートル。x: 艦首が +、z: 右舷が +。
 // 前へは自走、後ろへは甲板員が人力で押す。
 import { Orders } from './orders.js';
-import { build, find, samples, graph } from './paths.js';
+import { build, weave, find, samples, graph } from './paths.js';
 export const DECK = { half: 120, side: 16, line: -3, side2: 5 }; // side2: 緊急発艦の通り道。前部の機体とエレベーターの右を抜ける
 export const PAD = { w: 12, d: 10 }; // エレベーターの台の大きさ
 export const LIFTS = []; // 今の艦のエレベーター { x, z, edge: 端の台か, s: 左舷 -1 右舷 1, inset: 縁の内側か, stages, key: 下ろす時の行き先, pad: 台の上, name }。layout が作る
@@ -67,7 +67,10 @@ export const routePoints = (p, d) => (d.x > p.x && find(p, d, null, true)) || fi
 // 甲板を広げると、後部脇は張り出しの上へ移る。アングルドデッキでは、着艦する線が左舷へ斜めになる
 let slant = false;
 export const landZ = x => slant ? -19 - (x + 82) * 0.15 : DECK.line;
-function layout(lv) { slant = !!lv.angle; setLifts(lv); sortSpots(lv); runLine = lv.line ?? baseLine(lv); for (const k of SIDE) if (!SPOTS[k].free) SPOTS[k].z = lv.wide ? 15.5 : 11.5; STOP.z = landZ(STOP.x); build(SPOTS, STOP, LIFTS, slant, DEFAULT.filter(k => (!SPOTS[k] || SPOTS[k].free) && ['run', 'fore'].includes(PLOTS[k].role)).map(k => PLOTS[k]), [{ ...setMag(lv), w: MAG.w / 2 + 5.2, d: MAG.d / 2 + 2.6 }]); }
+function layout(lv) { slant = !!lv.angle; setLifts(lv); sortSpots(lv); runLine = lv.line ?? baseLine(lv); for (const k of SIDE) if (!SPOTS[k].free) SPOTS[k].z = lv.wide ? 15.5 : 11.5; STOP.z = landZ(STOP.x); const solid = [{ ...setMag(lv), w: MAG.w / 2 + 5.2, d: MAG.d / 2 + 2.6 }]; if (lv.roads) weave(lv.roads, SPOTS, STOP, LIFTS, slant, solid); else build(SPOTS, STOP, LIFTS, slant, DEFAULT.filter(k => (!SPOTS[k] || SPOTS[k].free) && ['run', 'fore'].includes(PLOTS[k].role)).map(k => PLOTS[k]), solid); }
+// 何も引いていない艦の道を、引き直しの元にする形で返す。左舷側と艦橋側の2本と、中央の線
+export const ROADS = [[-104, -13, 106, -13], [-104, 4.5, 110, 4.5], [-104, -3, 18, -3], [18, -3, 110, -6]];
+const roadGap = (r, x, z) => { const [a, b, c, d] = r, L = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)); return Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z); };
 
 // ---- 甲板の縁とエレベーターの位置 ----
 // 縁の形。艦尾から艦首へ [x, 中心線からの幅]。s: 左舷 -1 右舷 1
@@ -116,7 +119,7 @@ function setMag(lv) {
   const m = Object.assign(MAG, onDeck(lv, lv.mag || MAG_AT)), side = Math.sign(m.z) || 1;
   m.out = Math.abs(m.z) + MAG.d / 2 > deckHalf(lv, side, m.x, MAG.w / 2) + 0.1 && !(m.z > 0 && m.x > -11 && m.x < 67);
   // 弾を受け取る所。枠と台と通路を避ける
-  const bad = q => (Math.abs(q.z) > deckHalf(lv, Math.sign(q.z) || 1, q.x, 1) - 0.8 && !(q.z > 0 && q.z < 25 && onPlat(q.x)) ? 100 : 0) + (Object.values(SPOTS).some(s => Math.abs(s.x - q.x) < 6.5 && Math.abs(s.z - q.z) < 4) ? 20 : 0) + [4.5, -13, -3].reduce((s, l) => s + Math.max(0, 3.4 - Math.abs(q.z - l)), 0);
+  const bad = q => (Math.abs(q.z) > deckHalf(lv, Math.sign(q.z) || 1, q.x, 1) - 0.8 && !(q.z > 0 && q.z < 25 && onPlat(q.x)) ? 100 : 0) + (Object.values(SPOTS).some(s => Math.abs(s.x - q.x) < 6.5 && Math.abs(s.z - q.z) < 4) ? 20 : 0) + (lv.roads ? lv.roads.map(r => roadGap(r, q.x, q.z)) : [4.5, -13, -3].map(l => Math.abs(q.z - l))).reduce((s, d) => s + Math.max(0, 3.4 - d), 0);
   m.stand = [[-5.5, 0], [5.5, 0], [-2, -3.2], [2, -3.2], [-2, 3.2], [2, 3.2]].map(([a, b]) => ({ x: m.x + a, z: m.z + b })).map(q => ({ ...q, bad: bad(q) })).sort((a, b) => a.bad - b.bad).slice(0, 2);
   return m;
 }
@@ -172,8 +175,10 @@ export function zones(lv) {
 function berth(lv, x, z, taken) {
   const S = Object.values(SPOTS).filter(s => !FIXED.includes(s.role)), fly = S.filter(s => ['run', 'alert'].includes(s.role));
   // 右舷寄りの枠へ出入りする機体の道もふさがない
-  const door = S.filter(s => s.z > 4.5).flatMap(s => [-1, 1].flatMap(d => [0.25, 0.5, 0.75, 1].map(u => ({ x: s.x + d * (s.z - 4.5) * 0.4 * u, z: s.z + (4.5 - s.z) * u }))));
-  const clear = (x, z) => !door.some(q => Math.abs(q.x - x) < 5.7 && Math.abs(q.z - z) < 3.2) && !S.some(s => Math.abs(s.x - x) < 7 && Math.abs(s.z - z) < 4.4) && !fly.some(s => x > s.x - 6 && Math.min(...[-2.5, 0, 2.5].map(d => Math.abs(launchZ(s, x + d) - z))) < 6.3) && !taken.some(t => Math.hypot(t.x - x, t.z - z) < 3.4);
+  const door = lv.roads ? [] : S.filter(s => s.z > 4.5).flatMap(s => [-1, 1].flatMap(d => [0.25, 0.5, 0.75, 1].map(u => ({ x: s.x + d * (s.z - 4.5) * 0.4 * u, z: s.z + (4.5 - s.z) * u }))));
+  // 引いた道と、そこから枠や台へ出入りする道
+  const lane = []; if (lv.roads) for (const [a, b] of graph().links) if (!LIFTS.some(l => l.edge && Math.abs(a.x - l.x) < 0.1 && Math.abs(b.x - l.x) < 0.1)) for (const q of samples(a, [b])) if (Math.abs(q.z) > 6) lane.push(q);
+  const clear = (x, z) => !lane.some(q => Math.abs(q.x - x) < 5.7 && Math.abs(q.z - z) < 3.3) && !door.some(q => Math.abs(q.x - x) < 5.7 && Math.abs(q.z - z) < 3.2) && !S.some(s => Math.abs(s.x - x) < 7 && Math.abs(s.z - z) < 4.4) && !fly.some(s => x > s.x - 6 && Math.min(...[-2.5, 0, 2.5].map(d => Math.abs(launchZ(s, x + d) - z))) < 6.3) && !taken.some(t => Math.hypot(t.x - x, t.z - z) < 3.4);
   const well = (x, z) => LIFTS.some(l => l.edge ? l.s * z > 0 && Math.abs(l.x - x) < 9 : Math.abs(l.x - x) < 8.5 && Math.abs(l.z - z) < 7); // 台と、端の台の出入り口
   // 甲板の上か。左舷では、通路の外側で着艦帯の前だけ
   const on = (x, z) => onPlat(x, 2.5) && z > 0 ? true : Math.abs(z) < deckHalf(lv, Math.sign(z) || 1, x, 1.5) - 1.2 && (z > 9 || (z < -16.4 && x > 22));
@@ -245,6 +250,7 @@ export function liftNotes(lv) {
     if (l.edge) { if (lv.angle && l.s < 0 && l.x < 0) out.push(`<b>${l.name}</b>は着艦する機体の通り道を横切るので、着艦の受け入れ中は載せ下ろしできません。`); continue; }
     if (!lv.angle && l.x < STOP.x + 11) out.push(`<b>${l.name}</b>は着艦した機体が走る所なので、使っている間は着艦できません。`);
     if (A.some(s => onLift(s, l))) out.push(`<b>${l.name}</b>が動いている間は、緊急発艦できません。`);
+    if (lv.roads) continue;
     if (Math.abs(l.z - 4.5) < 7) out.push(`<b>${l.name}</b>が動いている間は、艦橋側の通路が止まります。`); else if (Math.abs(l.z + 13) < 7) out.push(`<b>${l.name}</b>が動いている間は、左舷の通路が止まります。`);
   }
   return out;
@@ -592,6 +598,20 @@ export class Sim {
       });
     })?.p;
   }
+  // その道を今から行くと、動いている機体に近づきすぎる見込みか。r: 1mごとの点 speed: 自分の速さ
+  // 相手が前後1秒ずれても離れていれば、道が重なっていてもぶつからない。止められている機体は先が読めないので、残りの道を全部避ける
+  // 見込みが外れても、押さえた所の端(grant)と前の機体(blockedAhead)で止まれる
+  meets(p, r, speed) {
+    const near = (a, b) => Math.abs(a.x - b.x) < 12 && Math.abs(a.z - b.z) < 5.9, times = (pts, v) => { let s = 0; return pts.map((q, i) => (s += i ? Math.hypot(q.x - pts[i - 1].x, q.z - pts[i - 1].z) / v : 0)); };
+    const mine = times(r, speed), end = r.length - 1;
+    return this.moving().some(m => {
+      if (m.p === p) return false;
+      const his = this.rest(m.p), last = his.length - 1, car = this.vehicles.find(v => v.state === 'moving' && v.job.p === m.p), at = times(his, m.self ? T.taxi : car?.tow ? T.tow : T.push), d0 = Math.hypot(his[0].x - p.x, his[0].z - p.z);
+      return r.some((a, i) => his.some((b, j) => near(a, b)
+        && (m.p.braked || (at[j] <= (i === end ? Infinity : mine[i] + 1) && (j === last ? Infinity : at[j]) >= mine[i] - 1)) // 着いた後は、どちらもそこに居続ける
+        && !(j === 0 && near(r[0], b) && Math.hypot(a.x - b.x, a.z - b.z) >= d0 - 0.01))); // もともと近くにいる相手から離れていく間はよい
+    });
+  }
   // 動いている機体が、今押さえている所。keep: 道の残りのうち、まだ押さえていない長さ(m)
   kept(p) { const r = this.rest(p); return r.slice(0, Math.max(1, r.length - (p.keep || 0))); }
   // 道 r の先頭から、端の keep m を残した所までを押さえてよいか。だめなら相手を返す
@@ -628,7 +648,10 @@ export class Sim {
     const route = block => pad ? pad.stages.filter(q => !this.planes.some(o => o !== p && o.state === 'deck' && o.spot && o.spot !== pad.pad && Math.abs(o.x - q.x) < 9.3 && (o.z - q.z) * pad.s > -4.8)).map(q => find(p, q, (x, z) => Math.abs(x - q.x) < 0.3 && (q.z - z) * pad.s > 0.3 ? '向き直れない' : block(x, z), true)).find(q => q) || null : find(p, dest, block, self);
     const take = q => { if (!q) return null; const r = samples(p, q); keep = Math.max(0, r.length - 1 - AHEAD); return this.grant(p, r, keep) ? null : q; };
     do { block = this.blocker(p, dest, self, strict); path = route(block); cut = path && this.cutsIn(p, path, self); if (cut && strict.has(cut)) path = null; else if (cut) strict.add(cut); } while (path && cut);
-    path = take(path) || take(route(this.blocker(p, dest, self, null, 1))) || take(route(this.blocker(p, dest, self, null, 2))); // 動いている機体と道が重なっても、譲り合えるなら出る
+    // 遠回りになるなら、動いている機体を気にしない一番短い道も見る。ぶつかる見込みがなければ、そちらで行く
+    const long = q => samples(p, q).length, car = self ? null : this.vehicles.find(v => v.job?.p === p && v.kind === 'push'), direct = this.moving().some(m => m.p !== p) ? route(this.blocker(p, dest, self, null, 2)) : null;
+    const quick = direct && (!path || long(direct) < long(path) - 1) && !this.meets(p, samples(p, direct), self ? T.taxi : car?.tow ? T.tow : T.push) ? take(direct) : null;
+    path = quick || take(path) || take(route(this.blocker(p, dest, self, null, 1))) || take(route(this.blocker(p, dest, self, null, 2))); // 動いている機体と道が重なっても、譲り合えるなら出る
     if (!path) {
       const why = samples(p, routePoints(p, dest)).map(q => block(q.x, q.z)).find(w => w) || '通り道が空くのを待つ';
       p.tried = { dest, x: p.x, t: this.t, why }; return why;
@@ -658,6 +681,7 @@ export class Sim {
   // この作業に今すぐ取りかかれるか（前の作業が残っていれば不可。給油と兵装は並行できる）
   ready(p, op) {
     if (!['deck', 'hangar'].includes(p.state) || op.state !== 'wait') return false;
+    if (op.yield) { const at = this.side(p, 'push'); if (this.isMoving(op.yield) && this.rest(op.yield).some(q => Math.abs(q.x - at.x) < 7 && Math.abs(q.z - at.z) < 4)) { p.why = `${op.yield.id}番機が通るのを待つ`; return false; } op.yield = null; } // 道を譲った相手が通り過ぎるまで、取り付き直さない
     if (p.arrived) return op === p.ops[0] && op.kind === 'move' && !forward(p, SPOTS[op.dest]) && !this.walled(p, op.dest); // 途中で止まった機体は、人力で押す移動だけ
     for (const o of p.ops) { if (o === op) break; if (o.kind === 'move' || op.kind === 'move') return false; }
     return true;
@@ -790,7 +814,7 @@ export class Sim {
     const w = this.extend(p); if (w) return w;
     for (const s of [0.3, 1, 2, 3]) {
       const g = { x: p.x, z: p.z, path: [...p.path], keep: p.keep }; this.follow(g, 1, s);
-      if (this.vehicles.some(v => !v.below && v.job?.p !== p && Math.abs(v.x - g.x) < 5.4 && Math.abs(v.z - g.z) < (v.state === 'moving' ? 3.9 : 2.95))) return '人や車両を待つ'; // 機体を押している車は、向きを変える時に横へ振れる
+      p.carBy = this.vehicles.find(v => !v.below && v.job?.p !== p && Math.abs(v.x - g.x) < 5.4 && Math.abs(v.z - g.z) < (v.state === 'moving' ? 3.9 : 2.95)); if (p.carBy) return '人や車両を待つ'; // 機体を押している車は、向きを変える時に横へ振れる
       const by = this.planes.find(q => q !== p && (this.isMoving(q) || q.arrived) && Math.abs(q.x - g.x) < 11 && Math.abs(q.z - g.z) < 5.5
         && Math.hypot(q.x - g.x, q.z - g.z) < Math.hypot(q.x - p.x, q.z - p.z) - 0.05); if (by) { p.stopBy = by; return '前の機体を待つ'; } // 真横へ離れる時のわずかな縮みは見逃す
     }
@@ -843,7 +867,7 @@ export class Sim {
       case 'hook': {
         v.t += dt; if (v.t < T.hook) break;
         const b = this.depart(p, SPOTS[op.dest], false);
-        if (b) { p.why = b; if (p.arrived && this.walled(p, op.dest)) { op.state = 'wait'; this.release(p); this.free(v); } break; } // 取り付いた後に道をふさがれたら、いったん離れる
+        if (b) { p.why = b; const q = this.planes.find(q => q !== p && q.carBy === v && q.braked === '人や車両を待つ' && this.isMoving(q)); if (q) op.yield = q; if (q || (p.arrived && this.walled(p, op.dest))) { op.state = 'wait'; this.release(p); this.free(v); } break; } // 取り付いた後に道をふさがれたか、通りたい機体が自分を待っていたら、いったん離れる
         v.state = op.state = 'moving'; break;
       }
       case 'moving': {
