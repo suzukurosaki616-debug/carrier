@@ -94,7 +94,7 @@ export class Orders {
       const up = this.guards();
       if (!o.known && t >= o.at - (up.length >= 2 ? SEEN.cap : SEEN.none)) { o.known = true; this.sim.say(`【敵襲】${o.n}機発見。${Math.ceil(o.at - t)}秒後に到達`); }
       if (t < o.at) continue;
-      for (const p of up.slice(0, o.n)) { p.order = o; p.fight = t + FIGHT; o.got++; this.earn(RAID_PAY); }
+      for (const p of up.slice(0, o.n)) { p.order = o; p.fought = true; p.fight = t + FIGHT; o.got++; this.earn(RAID_PAY); }
       if (o.got >= o.n) this.close(o, true, `敵${o.n}機を撃退`);
       else { this.hits++; this.close(o, false, `迎撃が${o.n - o.got}機足りず被弾`); this.damage(); if (this.hits >= HITS_MAX) return this.finish(false); }
     }

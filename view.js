@@ -16,6 +16,8 @@ function mesh(geo, m, x = 0, y = 0, z = 0, parent) {
 }
 const box = (w, h, d, m, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, p);
 
+// 動いている機体の道は1mごとの点なので、曲がり角だけにして破線をつなげる
+const corners = (from, pts) => pts.filter((q, i) => { const a = i ? pts[i - 1] : from, b = pts[i + 1]; return !b || Math.abs((q.x - a.x) * (b.z - q.z) - (q.z - a.z) * (b.x - q.x)) > 0.01; });
 export class View {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -119,6 +121,43 @@ export class View {
     const st = sim.netState(sel), [lines, dots] = this.net.children, put = (o, kinds, each) => { const a = o.geometry.attributes.color, c = new THREE.Color(); kinds.forEach((k, i) => { c.set(NET[k]); for (let j = 0; j < each; j++) a.setXYZ(i * each + j, c.r, c.g, c.b); }); a.needsUpdate = true; };
     put(lines, st.links, 2); put(dots, st.nodes, 1);
   }
+  // 発着艦の支障になる範囲を、甲板に網掛けで重ねる。list: zones() のうち見せるもの。物に on があれば塗りつぶし、なければ破線で囲む
+  showZones(list, lv) {
+    const key = JSON.stringify(list.map(o => [o.id, o.polys, o.hits.map(h => [h.x, h.z, !!h.on])])); if (key === this.zoneKey) return; this.zoneKey = key;
+    const W = 240, H = 72, Z0 = -44, k = 8, X = x => (x + 120) * k, Z = z => (z - Z0) * k;
+    if (!this.zone) {
+      const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      this.zone = mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }), 0, 0.22, Z0 + H / 2, this.scene); this.zone.castShadow = this.zone.receiveShadow = false; this.zone.renderOrder = 2;
+    }
+    this.zone.visible = list.length > 0; if (!list.length) return;
+    const t = this.zone.material.map, q = t.image.getContext('2d'); q.clearRect(0, 0, W * k, H * k); q.save();
+    q.beginPath(); [...rim(lv, 1).map(([x, z]) => [x, z + 3]), ...rim(lv, -1).reverse().map(([x, z]) => [x, -z - 1])].forEach(([x, z], i) => i ? q.lineTo(X(x), Z(z)) : q.moveTo(X(x), Z(z))); q.clip();
+    for (const o of list) {
+      const [r, g, b] = o.id === 'run' ? [255, 216, 77] : [255, 52, 40];
+      // 重なった所が濃くならないよう、別の紙に描いてから貼る
+      const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const s = c.getContext('2d'); s.fillStyle = `rgb(${r},${g},${b})`; for (const l of o.polys) { s.beginPath(); l.forEach(([x, z], i) => i ? s.lineTo(X(x), Z(z)) : s.moveTo(X(x), Z(z))); s.closePath(); s.fill(); }
+      q.globalAlpha = o.id === 'run' ? 0.26 : 0.2; q.drawImage(c, 0, 0);
+      if (o.id !== 'run') { s.globalCompositeOperation = 'source-in'; s.fillStyle = this.hatch(q, o.id === 'land' ? 1 : -1); s.fillRect(0, 0, W * k, H * k); q.globalAlpha = 0.8; q.drawImage(c, 0, 0); }
+      q.globalAlpha = 1;
+    }
+    for (const o of list) for (const h of o.hits) {
+      const c = o.id === 'run' ? '#ffd84d' : '#ff2a1c', a = [X(h.x - h.w - 0.6), Z(h.z - h.d - 0.6), (h.w + 0.6) * 2 * k, (h.d + 0.6) * 2 * k];
+      if (h.on) { q.globalAlpha = 0.75; q.fillStyle = c; q.fillRect(...a); q.globalAlpha = 1; } q.strokeStyle = c; q.lineWidth = 5; q.setLineDash(h.on ? [] : [14, 9]); q.strokeRect(...a); q.setLineDash([]);
+    }
+    for (const o of list) { // 名前。艦首が画面の左なので、逆さに書く
+      const [x, z] = o.id === 'land' ? [-62, lv.angle ? landZ(-62) : -11.5] : o.id === 'alert' ? [66, 6.5] : [34, runBand().line]; q.save(); q.translate(X(x), Z(z)); q.rotate(Math.PI); q.font = 'bold 34px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 8; q.strokeStyle = '#2a1210'; q.strokeText(o.name, 0, 0); q.fillStyle = '#fff'; q.fillText(o.name, 0, 0); q.restore();
+    }
+    q.restore(); t.needsUpdate = true;
+  }
+  hatch(q, dir) {
+    const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.strokeStyle = '#ff3428'; g.lineWidth = 5;
+    for (const o of [-24, 0, 24]) { g.beginPath(); g.moveTo(dir > 0 ? o : o + 24, 0); g.lineTo(dir > 0 ? o + 24 : o, 24); g.stroke(); } return q.createPattern(c, 'repeat');
+  }
+  // 発着艦を止めている機体や人車を、赤い輪で示す
+  markCulprits(list) {
+    this.rings ??= []; while (this.rings.length < list.length) { const o = mesh(this.ring.geometry, new THREE.MeshBasicMaterial({ color: 0xff2a1c, depthTest: false }), 0, 0.3, 0, this.scene); o.castShadow = o.receiveShadow = false; o.renderOrder = 4; this.rings.push(o); }
+    this.rings.forEach((o, i) => { const q = list[i]; o.visible = !!q; if (q) { o.position.x = q.x; o.position.z = q.z; o.scale.setScalar(q.r || 1); } });
+  }
   // 改装に合わせて艦を作り直し、前回の機体と車両を片付ける
   refit(lv) {
     for (const o of [...this.planes.values(), ...this.cars.values()]) this.scene.remove(o.g);
@@ -174,7 +213,7 @@ export class View {
     }
     q.fillStyle = 'rgba(40,40,40,.55)'; for (let x = -110; x < 118; x += 24) q.fillRect(X(x), 0, 3, H);
     q.strokeStyle = '#e9e4d2'; q.lineWidth = 7; q.setLineDash([70, 45]);
-    if (drawn('run')) { q.beginPath(); q.moveTo(X(-116), Z(runBand(4).line)); q.lineTo(X(118), Z(runBand(4).line)); q.stroke(); } q.setLineDash([]); // 滑走の線。発艦列のない艦には引かない
+    if (drawn('run')) { q.beginPath(); q.moveTo(X(-116), Z(runBand().line)); q.lineTo(X(118), Z(runBand().line)); q.stroke(); } q.setLineDash([]); // 滑走の線。発艦列のない艦には引かない
     const edge = (...a) => { q.beginPath(); a.forEach(([x, z], i) => i ? q.lineTo(X(x), Z(z)) : q.moveTo(X(x), Z(z))); q.stroke(); };
     for (const s of [-1, 1]) edge(...brim(s).map(([x, z]) => [x, s * (z - 0.9)]));
     if (lv.angle) {
@@ -379,7 +418,7 @@ export class View {
       for (const op of p.ops) {
         if (op.kind !== 'move') continue;
         const d = SPOTS[op.dest]; if (below) from = this.origin(sim, p, 'H', op.dest);
-        if (op.state === 'moving') this.drawRoute(p, p.path, p.taxi ? 0x5fe0ff : 0xffd84d, 1.1, 3, 1.6, now * 6);
+        if (op.state === 'moving') this.drawRoute(p, corners(p, p.path), p.taxi ? 0x5fe0ff : 0xffd84d, 1.1, 3, 1.6, now * 6);
         else if (!preview || preview.id === p.id) this.drawRoute(from, this.aside(p, routePoints(from, d)), deck && first && p.why ? 0xff7a50 : 0xf4f1e4, 0.55, 1.6, 2.2, 0);
         from = d; first = false; below = op.dest[0] === 'H';
       }

@@ -30,19 +30,19 @@ button{font:inherit;color:inherit;background:#36474f;border:1px solid #5d717a;bo
 #pick{display:flex;flex-wrap:wrap;gap:5px 8px;pointer-events:auto;width:fit-content;padding:5px 9px 8px;border-radius:6px;font-size:13px;line-height:1.35}#pick p{width:100%;margin:0}#pick p button{margin-left:12px;padding:2px 12px;background:#2c7046;font-weight:700}#pick.fold{align-items:center;padding:4px 8px}#pick.fold button{padding:1px 9px}
 .plan{width:206px;text-align:left;padding:4px 9px;background:#24333a;vertical-align:top;display:flex;flex-direction:column}.plan b{font-size:15px}.plan b small{font-weight:400;font-size:12px;margin-left:6px}.plan.on{border-color:#ffd84d;background:#4a4320}.plan span{display:block}.plan .r{color:#ff9d7a}.plan small .r{display:inline;color:#ff6b52;font-weight:700}.plan small{color:#b8c6ca}
 .spot.broken{display:block;border-color:#ff7a50;color:#ffb59d}
-#mult{color:#ffd84d;font-size:18px;font-weight:700}
+[data-g=zones].on{background:#7c342c}#mult{color:#ffd84d;font-size:18px;font-weight:700}
 body.port :is(#labels,#orders,#info,#top,#side,#bot){display:none}
 #modal .menu{display:grid;gap:8px;margin-top:14px}#modal .menu small{display:block;font-weight:400;font-size:13px;color:#d5e6da}#modal .dockhead{display:flex;justify-content:space-between;align-items:center}#modal .zones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#modal .zones button{background:#24333a;font-size:14px;padding:8px 6px}#modal .zones button.on{border-color:#ffd84d;background:#4a4320}.zones i{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#7fc4a0;vertical-align:middle}
 .buy[data-item]{cursor:pointer}.buy.sel{border-color:#ffd84d}.buy.done{opacity:.7}.buy.done span{white-space:nowrap;color:#a9e2c3}
 body.port #modal{background:none;place-items:stretch end}body.port #modal>div{width:470px;border-radius:0;border-width:0 0 0 1px;max-height:none;height:100%;background:#1b272de8}
-#runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
+#runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.zones i.key{border-radius:2px;width:22px;height:10px;margin:0 6px 0 0}.key.run{background:#ffd84d}.key.land{background:repeating-linear-gradient(45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.key.alert{background:repeating-linear-gradient(-45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.zones i.key.run{background:#ffd84d}.plot em{position:absolute;right:0;top:0;padding:0 2px;font-style:normal;font-size:10px;line-height:12px;background:#d4281b;color:#fff}.plot.mag.stop{border-color:#ff4a3a;background:#a3261ae0;color:#fff}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
 .ng{color:#ffb59d}
 </style>
 <canvas id="c"></canvas><div id="labels"></div><div id="orders"></div><div id="info"><div id="net"></div><div id="block"></div><div id="log"></div></div>
-<div id="top" class="p"><span id="time"></span><span id="score"></span><button id="launch"></button><button id="accept"></button><button id="strike"></button><button id="scramble"></button><button id="cat"></button><span class="sp"></span><button data-g="pause"></button><button data-g="speed"></button><button data-g="view"></button><button data-g="help">遊び方</button></div>
+<div id="top" class="p"><span id="time"></span><span id="score"></span><button id="launch"></button><button id="accept"></button><button id="strike"></button><button id="scramble"></button><button id="cat"></button><span class="sp"></span><button data-g="pause"></button><button data-g="speed"></button><button data-g="zones">支障エリア</button><button data-g="view"></button><button data-g="help">遊び方</button></div>
 <div id="side" class="p"></div><div id="bot" class="p"></div><div id="ghost"></div><div id="modal"></div><svg id="runs"></svg><div id="plots"></div>
 <script type="module">
-import { Sim, SPOTS, LOADS, ALERT, DEFAULT, stopsLanding, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck } from './sim.js';
+import { Sim, SPOTS, LOADS, ALERT, DEFAULT, zones, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck } from './sim.js';
 import { UPGRADES, ZONES, MOVE, MAG_MOVE, load, save, offers, buy } from './upgrades.js';
 import { BLOCK, HITS_MAX, LOSS } from './orders.js';
 import { View, NET } from './view.js';
@@ -131,6 +131,21 @@ function orders() {
   }
   set($('#orders'), h);
 }
+// 支障エリア。塗り直しでは選んだものを全部、出撃中はボタンで出した時と、機体を動かす先がかかる時、待たされている時に出す
+let zoneOn = false; const zoneOff = new Set(), held = {}; // zoneOff: 塗り直しで消してある範囲 held: 待たされ始めた時刻
+const stops = k => zones(sim.lv).filter(o => o.hits.some(h => h.k === k));
+function shade() {
+  if (paint) { view.showZones(zones(sim.lv).filter(o => !zoneOff.has(o.id)).map(o => ({ ...o, hits: o.hits.map(h => ({ ...h, on: h.mag })) })), sim.lv); view.markCulprits([]); return; }
+  if (view.dock) { view.showZones([], sim.lv); view.markCulprits([]); return; }
+  const O = sim.planes, want = { land: sim.accept && O.some(p => p.state === 'hold') && !!sim.landingBlock(true), alert: O.some(p => p.scramble), run: sim.launching && !!sim.launchWhy }, aim = drag?.plane && drag.moved && drag.spot, over = aim ? stops(aim).map(o => o.id) : [], marks = [], show = [];
+  for (const o of zones(sim.lv)) {
+    const way = zoneOn || want[o.id] ? sim.inTheWay(o.id) : [], stuck = want[o.id] && way.length > 0; held[o.id] = stuck ? held[o.id] ?? sim.t : undefined;
+    const long = stuck && sim.t - held[o.id] > 1.5; if (!zoneOn && !long && !over.includes(o.id)) continue; // すぐ空く待ちでは、ちらつかせない
+    show.push({ ...o, hits: o.hits.filter(h => h.mag || zoneOn || way.some(w => w.k ? w.k === h.k : w.lift === h.lift && w.lift) || (!!aim && h.k === aim)).map(h => ({ ...h, on: h.mag || way.some(w => w.k ? w.k === h.k : w.lift && w.lift === h.lift) || (!!aim && h.k === aim) })) });
+    if (long || zoneOn && want[o.id]) for (const w of way) if (w.id) marks.push({ x: w.x, z: w.z, r: w.kind ? 0.45 : 1 });
+  }
+  view.showZones(show, sim.lv); view.markCulprits(marks);
+}
 function ui(now) {
   const O = sim.orders; set($('#time'), O.phase === 'run' ? mmss(Math.max(0, O.t0 + BLOCK - sim.t)) : O.phase === 'home' ? '帰投' : '停止');
   const s = sim.stats; set($('#score'), `報酬 <b>${sim.orders.total.toLocaleString()}</b>　<span id="mult">×${sim.orders.mult.toFixed(1)}</span>　被弾 ${O.hits}/${HITS_MAX}　喪失 ${s.lost}`);
@@ -141,9 +156,10 @@ function ui(now) {
   const ct = $('#cat'); ct.style.display = sim.lv.cat ? '' : 'none'; ct.className = sim.catOn ? 'on' : ''; set(ct, sim.catOn ? '射出中（押すと中止）' : 'カタパルト射出');
   $('#scramble').style.display = drawn('alert') ? '' : 'none';
   const l = $('#launch'); l.style.display = drawn('run') ? '' : 'none'; l.className = sim.launching ? 'on' : ''; set(l, sim.launching ? '発艦中（押すと中止）' : '発艦開始');
-  set($('#net'), view.net ? `経路の網（Nで消す${sel ? `・${sel}番機から見た状態` : ''}）　` + [['free', '空き'], ['route', 'これから通る'], ['busy', '機体や人がいる'], ['shut', '発着艦・エレベーターで閉鎖']].map(([k, n]) => `<span style="color:${NET[k]}">━ ${n}</span>`).join('　') : '');
+  set($('#net'), view.net ? `経路の網（Nで消す${sel ? `・${sel}番機から見た状態` : ''}）　` + [['free', '空き'], ['route', '動いている機体が押さえている'], ['busy', '機体や人がいる'], ['shut', '発着艦・エレベーターで閉鎖']].map(([k, n]) => `<span style="color:${NET[k]}">━ ${n}</span>`).join('　') : '');
   const waiting = sim.planes.some(p => p.state === 'hold'), b = sim.landingBlock(true);
-  set($('#block'), waiting && !sim.accept ? '上空で帰還機が待っています' : sim.accept && b ? `着艦できません：${b}` : sim.launchWhy ? `発艦待ち：${sim.launchWhy}` : '');
+  set($('#block'), waiting && !sim.accept ? '上空で帰還機が待っています' : sim.accept && b ? `着艦できません：${b}` : sim.planes.some(p => p.scramble && p.state === 'deck' && p.why) ? sim.planes.find(p => p.scramble && p.state === 'deck' && p.why).why : sim.launchWhy ? `発艦待ち：${sim.launchWhy}` : '');
+  $('[data-g=zones]').className = zoneOn ? 'on' : '';
   set($('[data-g=pause]'), paused ? '▶ 再開' : '一時停止'); set($('[data-g=speed]'), `速さ ×${speed}`); set($('[data-g=view]'), view.angle === 60 ? '真上から見る' : '斜めから見る');
   set($('#runs'), paint ? runSvg() + postSvg() : '');
   if (paint) for (const b of $('#plots').children) { // 枠の大きさに合わせて重ねる
@@ -154,6 +170,7 @@ function ui(now) {
     b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; b.style.width = Math.abs(a.x - c.x) * 2 + 'px'; b.style.height = Math.abs(t.y - c.y) * 2 + 'px';
   }
   if (paint) for (const [k, q] of Object.entries(pegs())) { const b = $(`#plots [data-post=${k}]`); if (b) { b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; } }
+  shade();
   $('#orders').style.top = $('#top').offsetHeight + 8 + 'px'; $('#info').style.bottom = $('#bot').offsetHeight + 8 + 'px';
   set($('#log'), sim.log.filter(l => sim.t - l.t < 9).slice(-4).map(l => `<div>${l.m}</div>`).join(''));
   set($('#side'), sim.planes.map(p => {
@@ -203,6 +220,7 @@ function press(t) {
   if (d) {
     if (t.closest('#accept')) sim.setAccept(!sim.accept); else if (t.closest('#launch')) sim.setLaunching(!sim.launching); else if (t.closest('#respot')) sim.respot(); else if (t.closest('#scramble')) sim.scramble(); else if (t.closest('#cat')) sim.setCat(!sim.catOn); else if (t.closest('#strike')) sim.strike = !sim.strike;
     else if (d.g === 'pause') paused = !paused; else if (d.g === 'speed') speed = speed === 1 ? 2 : 1;
+    else if (d.g === 'zones') zoneOn = !zoneOn; else if (d.g === 'zone') { const k = d.k; zoneOff.has(k) ? zoneOff.delete(k) : zoneOff.add(k); repaint(); }
     else if (d.g === 'view') view.angle = view.angle === 60 ? 89.5 : 60; else if (d.g === 'help') help();
     else if (d.g === 'start') { $('#modal').style.display = 'none'; paused = false; }
     else if (d.g === 'port' || d.g === 'dock') { wipe = false; page = d.g; zone = item = null; harbor(); }
@@ -254,7 +272,7 @@ addEventListener('pointermove', e => {
   const g = $('#ghost'); g.style.display = 'block'; g.style.left = Math.max(130, Math.min(innerWidth - 130, e.clientX)) + 'px'; g.style.top = e.clientY + 'px'; g.textContent = drag.name;
   if (drag.plane) {
     drag.spot = spotAt(e.clientX, e.clientY);
-    g.textContent = drag.name + (!drag.spot ? '' : `→${destName(drag.spot)}` + (sim.setup ? '' : stopsLanding(drag.spot, sim.lv) ? '（いる間は着艦不可）' : ['fore', 'cat', 'mid'].includes(SPOTS[drag.spot].role) ? '（いる間は発艦不可）' : SPOTS[drag.spot].role === 'bow' ? '（いる間は緊急発艦不可）' : ''));
+    g.textContent = drag.name + (!drag.spot ? '' : `→${destName(drag.spot)}` + (n => n.length ? `（いる間は${n.join('・')}不可）` : '')(stops(drag.spot).map(o => o.name)));
   }
   else { const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-plane]'); drag.over = row ? +row.dataset.plane : planeAt(e.clientX, e.clientY, 55); }
 });
@@ -273,6 +291,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Space') { e.preventDefault(); if ($('#modal').style.display === 'none') paused = !paused; }
   if (e.key === 'n') view.showNet(!view.net);
+  if (e.key === 'z') zoneOn = !zoneOn;
   if (e.key === 'v') view.angle = view.angle === 60 ? 89.5 : 60;
   if (e.key === 'l') sim.setAccept(!sim.accept);
   if (e.key === 'k') sim.setLaunching(!sim.launching);
@@ -344,12 +363,15 @@ function harbor() {
 }
 // 滑走する機体の翼が通る必須幅と、滑走の線。枠の箱がかかれば、そこに機体がいる間は出られない
 const at2d = (x, z) => { const s = view.project(x, 0.2, z); return s.x.toFixed(1) + ',' + s.y.toFixed(1); };
-const runSvg = () => { const b = runBand(4); return b.sides.length ? `<g opacity=".34" fill="#ffd84d">${b.sides.map(l => `<polygon points="${l.map(([x, z]) => at2d(x, z)).join(' ')}"/>`).join('')}</g><polyline points="${at2d(-60, b.line)} ${at2d(118, b.line)}" fill="none" stroke="#fff3b0" stroke-width="2"/>` : ''; };
+const runSvg = () => { const b = runBand(); return drawn('run') ? `<polyline points="${at2d(-60, b.line)} ${at2d(118, b.line)}" fill="none" stroke="#fff3b0" stroke-width="2"/>` : ''; };
 const lineName = z => Math.abs(z) < 0.05 ? '甲板の真ん中' : `真ん中から${z < 0 ? '左舷' : '右舷'}へ${Math.abs(z)}m`;
-const bandNotes = () => { const b = runBand(4), n = b.on.length; const names = b.lift.map(l => l.name).join('と'); return !b.sides.length ? [] : [`<i class="key" style="background:#ffd84d"></i>滑走する翼が通る幅。${n ? `<b>${n}枠</b>がかかっていて、そこに機体がいると滑走発艦が止まります。` : 'かかる枠はありません。'}`, b.strip ? '<b>滑走の線が着艦帯に近すぎる</b>ので、発艦と着艦を同時にできません。' : '', b.lift.length ? `<b>${names}</b>が滑走の通り道にあります。台が動いている間は滑走発艦できません。` : '滑走の線はどの台からも離れているので、台が動いている間も滑走発艦できます。']; };
+const bandNotes = () => { const b = runBand(), n = b.on.length; const names = b.lift.map(l => l.name).join('と'); return !drawn('run') ? [] : [`<i class="key" style="background:#ffd84d"></i>滑走する翼が通る幅。${n ? `<b>${n}枠</b>がかかっていて、そこに機体がいると滑走発艦が止まります。` : 'かかる枠はありません。'}`, b.strip ? '<b>滑走の線が着艦帯に近すぎる</b>ので、発艦と着艦を同時にできません。' : '', b.lift.length ? `<b>${names}</b>が滑走の通り道にあります。台が動いている間は滑走発艦できません。` : '滑走の線はどの台からも離れているので、台が動いている間も滑走発艦できます。']; };
+// 支障のうち、直した方がよいもの。弾の置き場は動かない物なので、かかっていれば使えない
+const zoneNotes = lv => { const L = zones(lv), n = L.filter(o => o.hits.some(h => h.mag)).map(o => `<b>弾の置き場</b>が通り道をふさいでいるので、${o.id === 'land' ? '着艦できません' : `${o.name}${o.all ? 'できません' : 'できない枠があります'}`}。赤い範囲の外へ動かしてください。`), names = o => { const l = (o?.hits || []).filter(h => h.k).map(h => SPOTS[h.k].name); return l.length > 3 ? l.length + '枠' : l.join('、'); }; for (const o of L) if (o.id !== 'run' && (o.id === 'alert' || !lv.angle) && names(o)) n.push(`<b>${names(o)}</b>に機体がいる間は、${o.name}できません。`); return n.length ? `<ul>${n.map(x => `<li${x.startsWith('<b>弾') ? ' class="ng"' : ''}>${x}</li>`).join('')}</ul>` : ''; };
 // 甲板の塗り直し。下書きをその場で甲板に描き、だめな並びは理由を出す
 const boxes = bad => { // 甲板に重ねる、つかめる枠
-  $('#plots').innerHTML = LIFTS.map((l, i) => `<button class="plot lift ${bad.some(b => b.k === l.pad && !b.warn) ? 'ng' : ''} ${paint.sel === 'lift' + i ? 'sel' : ''}" data-lift="${i}" aria-label="${l.name}">台</button>`).join('') + `<button class="plot mag ${bad.some(b => b.k === 'mag') ? 'ng' : ''} ${paint.sel === 'mag' ? 'sel' : ''}" data-mag="1" aria-label="弾の置き場">弾</button>` + squads().map(v => `<button class="plot post ${v.kind} ${paint.sel === 'post' + v.id ? 'sel' : ''}" data-post="${v.id}" aria-label="${v.name}の待機所">${squadMark(v)}</button>`).join('') + paint.list.map(q => { const ng = bad.some(b => b.k === q.k && !b.warn), w = bad.find(b => b.k === q.k && b.warn); return `<button class="plot ${q.role} ${ng ? 'ng' : w ? w.choke || w.front ? 'choke' : 'deep' : ''} ${paint.sel === q.k ? 'sel' : ''}" data-plot="${q.k}" aria-label="${SPOTS[q.k].name}">${ng ? '！' : q.role === 'run' ? SPOTS[q.k].mark : q.role === 'alert' ? '緊' : ''}</button>`; }).join('') + (paint.list.some(q => q.role === 'run') ? `<button id="runline" class="${paint.sel === 'line' ? 'sel' : ''}" aria-label="滑走の線">⇕</button>` : '');
+  const Z = zones(sim.lv).filter(o => !zoneOff.has(o.id)), tag = k => Z.filter(o => o.hits.some(h => h.k === k) && o.id !== 'run').map(o => o.name[0]).join(''), magStop = Z.some(o => o.hits.some(h => h.mag)); // 隅の札は、そこに機体がいると止まるもの
+  $('#plots').innerHTML = LIFTS.map((l, i) => `<button class="plot lift ${bad.some(b => b.k === l.pad && !b.warn) ? 'ng' : ''} ${paint.sel === 'lift' + i ? 'sel' : ''}" data-lift="${i}" aria-label="${l.name}">台</button>`).join('') + `<button class="plot mag ${bad.some(b => b.k === 'mag') ? 'ng' : magStop ? 'stop' : ''} ${paint.sel === 'mag' ? 'sel' : ''}" data-mag="1" aria-label="弾の置き場">弾</button>` + squads().map(v => `<button class="plot post ${v.kind} ${paint.sel === 'post' + v.id ? 'sel' : ''}" data-post="${v.id}" aria-label="${v.name}の待機所">${squadMark(v)}</button>`).join('') + paint.list.map(q => { const ng = bad.some(b => b.k === q.k && !b.warn), w = bad.find(b => b.k === q.k && b.warn); return `<button class="plot ${q.role} ${ng ? 'ng' : w ? w.choke || w.front ? 'choke' : 'deep' : ''} ${paint.sel === q.k ? 'sel' : ''}" data-plot="${q.k}" aria-label="${SPOTS[q.k].name}">${ng ? '！' : q.role === 'run' ? SPOTS[q.k].mark : q.role === 'alert' ? '緊' : ''}${tag(q.k) ? `<em>${tag(q.k)}</em>` : ''}</button>`; }).join('') + (paint.list.some(q => q.role === 'run') ? `<button id="runline" class="${paint.sel === 'line' ? 'sel' : ''}" aria-label="滑走の線">⇕</button>` : '');
 };
 const draft = () => ({ ...port.lv, spots: toSpots(), line: paint.line, lifts: paint.lifts, mag: paint.mag || undefined, posts: paint.posts || undefined, swap: paint.swap, third: paint.third });
 function repaint() {
@@ -359,11 +381,12 @@ function repaint() {
   view.look = { x: 0, y: 0, z: port.lv.angle ? -9 : 0, a: 0, e: 1.35, fit: 128 };
   const n = paint.list.length, all = 8 + (port.lv.plane || 0);
   boxes(all0);
-  const notes = [chokes.length ? `<b>${chokes.map(b => b.name).join('、')}</b>${chokes.length > 1 ? 'が全部埋まる' : 'に機体がいる'}と、ほかの${chokes[0].choke}枠が出入りしにくくなります。` : '', deep.length ? `<b>点線の${deep.length}枠</b>は奥まっています。まわりが埋まると出入りできません。` : '', all0.some(b => b.warn && !b.k) ? '甲板が全部埋まると、着艦した機体がエレベーターへ行けません。' : '', !drawn('run') ? '発艦列がないので、滑走発艦はできません。中央線も消えます。' : '', ...bandNotes(), ...liftNotes(lv), ...all0.filter(b => b.front).map(b => `<b>${b.name}</b>に機体がいると、${b.front}へ機体を載せられません。`), !drawn('alert') ? '艦橋脇の枠がないので、緊急発艦はできません。' : drawn('bow') ? '右舷前部に機体がいる間は、緊急発艦できません。' : '', Object.values(SPOTS).filter(s => s.x > 0 && ['fore', 'mid', 'alert', 'bow'].includes(s.role)).length < 3 ? '前寄りの枠が少ないので、着艦した機体の行き場がなくなりやすい並びです。' : ''].filter(x => x);
+  const notes = [chokes.length ? `<b>${chokes.map(b => b.name).join('、')}</b>${chokes.length > 1 ? 'が全部埋まる' : 'に機体がいる'}と、ほかの${chokes[0].choke}枠が出入りしにくくなります。` : '', deep.length ? `<b>点線の${deep.length}枠</b>は奥まっています。まわりが埋まると出入りできません。` : '', all0.some(b => b.warn && !b.k) ? '甲板が全部埋まると、着艦した機体がエレベーターへ行けません。' : '', !drawn('run') ? '発艦列がないので、滑走発艦はできません。中央線も消えます。' : '', ...bandNotes(), ...liftNotes(lv), ...all0.filter(b => b.front).map(b => `<b>${b.name}</b>に機体がいると、${b.front}へ機体を載せられません。`), !drawn('alert') ? '艦橋脇の枠がないので、緊急発艦はできません。' : '', Object.values(SPOTS).filter(s => s.x > 0 && ['fore', 'mid', 'alert', 'bow'].includes(s.role)).length < 3 ? '前寄りの枠が少ないので、着艦した機体の行き場がなくなりやすい並びです。' : ''].filter(x => x);
   const cost = fee(), short = cost.sum > port.money, L = LIFTS[li], moved = L && (!paint.base[li] || JSON.stringify(paint.base[li]) !== JSON.stringify(paint.lifts[li]));
   modal(`<div class="dockhead"><h1>甲板の塗り直しと台の移設</h1><button class="sub" data-g="paintno">やめる</button></div><p>甲板を押すと枠を置き、枠を<b>ドラッグすると動かせます</b>。近くの枠には自動でそろいます。${drawn('run') ? '艦首の<b>⇕</b>をドラッグすると、滑走の線が左右に動きます。' : ''}ここまではお金がかかりません。</p>
 <p><b>「台」</b>（エレベーター）もドラッグで動かせます。移設は<b>1基${MOVE.toLocaleString()}</b>で、下のボタンで決めるまでは払いません。</p>
 <p><b>「弾」</b>（弾の置き場）も、甲板の好きな所へ動かせます。移設は<b>${MAG_MOVE.toLocaleString()}</b>。丸いつまみは、<b>各班の待機所</b>です。1班ずつ、無料で動かせます（給＝給油班、員＝甲板員、兵＝兵装班、牽＝牽引車）。</p>
+<p>支障エリア（押すと消せます）</p><div class="zones" style="grid-template-columns:1fr 1fr 1fr">${zones(lv).map(o => `<button data-g="zone" data-k="${o.id}" class="${zoneOff.has(o.id) ? '' : 'on'}"><i class="key ${o.id}"></i>${o.name}</button>`).join('')}</div>${zoneNotes(lv)}
 ${paint.sel === 'mag' ? `<p><b>弾の置き場</b>　縁の外へ半分張り出したり、艦橋の前へ出したりもできます。待機所を決めていない兵装班は、この脇で待ちます。</p>${magMoved() ? '<div class="zones"><button data-g="magback" style="grid-column:1/-1">弾の置き場を元に戻す</button></div>' : ''}` : /^post/.test(paint.sel || '') ? `<p><b>${sim.vehicles.find(v => v.id === paint.sel.slice(4)).name}の待機所</b>　枠や機体の通り道にかかる時は、近くの空いた所へ寄ります。</p>${paint.posts?.[paint.sel.slice(4)] ? '<div class="zones"><button data-g="postback" style="grid-column:1/-1">いつもの場所に戻す</button></div>' : ''}` : ''}${L ? `<p><b>${L.name}</b>${L.edge ? L.wide ? '　縁の内側にも外側にも置けます。' : '　縁に沿って動かせます。反対の舷へも移せます。' : ''}</p>` : ''}<div class="zones">${L && moved ? `<button data-undo="${li}" style="grid-column:1/-1">${paint.base[li] ? 'この台を元に戻す' : '3基目をやめる'}</button>` : ''}${port.lv.edge && !paint.swap ? '<button data-build="swap" data-kind="edge" style="grid-column:1/-1">中央の台を端の台に替える（30,000）</button>' : ''}${port.lv.edge && !paint.third ? '<button data-build="third" data-kind="mid">3基目を中央に足す（35,000）</button><button data-build="third" data-kind="edge">3基目を端に足す（35,000）</button>' : ''}</div>
 <p style="font-size:18px">描いた枠 <b>${n}</b>　<small>機体は${all}機、格納庫に${5 + [0, 2, 5][port.lv.hangar || 0]}機まで</small></p>
 <p>${pick ? `<b>${SPOTS[pick.k].name}</b>の役割` : '次に置く枠の役割'}</p><div class="zones" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(ROLES).map(([k, t]) => `<button data-role="${k}" class="${role === k ? 'on' : ''}">${t}</button>`).join('')}${pick ? '<button data-g="paintdel" style="grid-column:1/-1">この枠を消す（Delete）</button>' : ''}</div>
@@ -433,7 +456,7 @@ function help() {
   modal(`<h1>予定表をこなして稼ぎ、自分で引き際を決める</h1><ul>
 <li>約5分の<b>予定表を3つから選びます</b>。終わりの1分前に次の3つが出るので、<b>続けるか帰投するか</b>を決めます。「これで決定」で選択肢を畳め、「変更」でまた開けます。<b>全て達成すると倍率が上がり</b>、続けるほど予定はきつくなります。<b>5回目からは、堅実を選ぶと倍率が下がります</b>。</li>
 <li><b>爆装</b>は、<b>決まった時間帯の間に</b>、爆弾を積んだ機体をその数だけ飛ばせば達成です。先に並べて「発艦開始」を押しておくと、時間帯が開いた時に必要な数だけ飛び立ちます。攻撃を終えた機体は、自分で帰ってきます。</li>
-<li><b>敵襲</b>は、来た時に機銃弾を積んだ機体がその数だけ上空にいれば撃退できます。正確な時刻は直前に分かり、<b>警戒機が2機上がっていれば早く分かります</b>。警戒機は燃料が続くまで飛び、一覧の<b>「呼び戻す」</b>でいつでも帰せます。足りないと被弾して倍率が下がり、置き場所が1か所しばらく使えなくなります。</li>
+<li><b>敵襲</b>は、来た時に機銃弾を積んだ機体がその数だけ上空にいれば撃退できます。正確な時刻は直前に分かり、<b>警戒機が2機上がっていれば早く分かります</b>。警戒機は燃料が続くまで飛び、一覧の<b>「呼び戻す」</b>でいつでも帰せます。交戦しなかった機体は、機銃弾を積んだまま帰ります。足りないと被弾して倍率が下がり、置き場所が1か所しばらく使えなくなります。</li>
 <li><b>帰投</b>は、上空の全機を降ろすと完了です。<b>被弾が3回になると強制終了</b>し、倍率で上乗せした分を失います。失った機体は1機500の減額で、次の出撃までに補充されます。</li>
 <li><b>最初の予定表を選ぶ前</b>は、全機が整備済みです。機体を好きな場所へ並べ、兵装を積み替えるのもすぐ終わります。並びと兵装は次の出撃にも引き継がれます。</li>
 <li>上の時間軸は、<b>黄色の帯</b>が爆装を出せる時間、<b>赤い▼</b>が敵襲、白い線が今です。<b>緑の「↓3・5」</b>は3番機と5番機が帰ってくる時刻で、警戒機は燃料が続く限り飛んだ場合です。次の予定表を選んで「これで決定」を押すと、その区切りの時間軸も下に並びます。</li>
@@ -446,8 +469,9 @@ function help() {
 ${sim.lv.cat ? `<li><b>カタパルト射出</b>を入れると、カタパルトに載っている機体が艦首から飛び立ちます。載せる機体は、<b>カタパルトへドラッグ</b>して決めます。先客がいても予約でき、空くと、動ける機体から頼んだ順に載ります。射出したあとは、次まで間が空きます。${sim.lv.cat2 ? '<b>2基あるので、2機を続けて出せます。</b>' : ''}</li>` : ""}
 <li><b>後部脇</b>は、次の編隊を控えさせる場所です。発艦の邪魔になりません。${sim.lv.wide ? "張り出しの上なので、着艦の邪魔にもなりません。" : "着艦の邪魔にはなります。"}</li>
 <li>機体をエレベーターの<b>「格納庫へ」</b>にドラッグすると、下の格納庫へ下ります。<b>格納庫の整備は速く、爆弾を揚げる手間もありません。</b>右の一覧から甲板へドラッグすると上がってきます。運べるのは1台に1機ずつです。滑走の通り道にある台は、使用中は滑走発艦できません。${LIFTS.some(l => l.edge) ? '<b>舷側の台は、発艦の最中でも動かせます。</b>上げるときは、行き先に近い空いた台を自動で選びます。載せる機体は台の前まで自走し、内側へ向き直ってから甲板員が後ろ向きに押し込みます。台に機体を載せたまま待機させることもでき、その間、舷側の台は上げ下ろしに使えません。' : ''}</li>
-<li>甲板の線は経路です。<b>水色</b>は自走、<b>黄</b>は人力、<b>白</b>は予約、<b>橙</b>は待ち。指示は飛行中の機体にも予約でき、移動中の機体は行き先を変えられます。機体は、空いている一番短い道を自分で選びます。</li></ul>
-<p>Space 一時停止（停止中も指示できます）　K 発艦　${sim.lv.cat ? 'C カタパルト　' : ''}S 緊急発艦　L 着艦　R 並べ直し　V 視点　N 移動経路の網　1～8 機体を選ぶ　ホイール 拡大</p><button data-g="${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? 'port' : 'start'}">${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? '母港へ' : '閉じて始める'}</button>`);
+<li><b>「支障エリア」</b>（Z）で、発着艦の邪魔になる範囲を甲板に出せます。赤い網掛けが着艦と緊急発艦、黄色が滑走発艦です。待たされている時は自動で出て、<b>塗りつぶしと赤い輪</b>が原因の機体や人です。</li>
+<li>甲板の線は経路です。<b>水色</b>は自走、<b>黄</b>は人力、<b>白</b>は予約、<b>橙</b>は待ち。指示は飛行中の機体にも予約でき、移動中の機体は行き先を変えられます。機体は、空いている一番短い道を自分で選びます。動いている機体が道をふさぐのは<b>自分のすぐ前後だけ</b>で、道が重なる時は途中で止まって譲ります。</li></ul>
+<p>Space 一時停止（停止中も指示できます）　K 発艦　${sim.lv.cat ? 'C カタパルト　' : ''}S 緊急発艦　L 着艦　R 並べ直し　V 視点　Z 支障エリア　N 移動経路の網　1～8 機体を選ぶ　ホイール 拡大</p><button data-g="${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? 'port' : 'start'}">${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? '母港へ' : '閉じて始める'}</button>`);
 }
 let last = performance.now();
 function frame(t) {
