@@ -56,6 +56,7 @@ const AHEAD = 16; // 動いている機体が、自分の前に押さえてお�
 const T = { burn: 0.5, home: 50, minMission: 45, approach: 12, commit: 5, rollout: 3, fold: 5, spread: 3, run: 6, hook: 2, reload: 25, push: 6, tow: 9, taxi: 12, lift: 6, shift: 2, drive: 15, walk: 10, pump: 5 };
 export const TIMES = T;
 const below = k => k[0] === 'H'; // 格納庫行きか
+const BOW_X = 86; // ここより前に機体がいると、カタパルトは撃てない
 const CROSSING = '前を人や車両が横切り中';
 const LANDING = ['approach', 'rollout', 'fold'];
 
@@ -532,12 +533,13 @@ export class Sim {
     if (id === 'alert') return [...parked, ...ALERT.map(k => this.occupant(k)).filter(q => q && q !== p && onRun(SPOTS[q.spot], me)), ...stopped(q => q.z > -4.5 && q.x > p.x - 12), ...path(m => this.rest(m.p).some(q => q.x > p.x - 12 && q.z > -4.2)), ...cars(v => this.inScramblePath(p, v.x, v.z))];
     return [...parked, ...stopped(q => !A || onStrip(p) || this.nearRun(p, q.x, q.z)), ...path(m => this.rest(m.p).some(q => this.nearRun(p, q.x, q.z))), ...cars(v => this.inBend(p, v.x, v.z))];
   }
-  // カタパルトは艦首だけを使う。着艦とは交互になる
+  // カタパルトは艦首だけを使うので、着艦の最中でも撃てる
+  // 艦首へ向かう機体は、そこまで押さえていなければよい。射出中は手前で待たせる(grant)
   catBlock(p) {
     if (this.catT[p.spot] > 0) return `次の射出まで${Math.ceil(this.catT[p.spot])}秒`;
-    if (this.planes.some(q => this.lv.angle ? q.arrived && q.x > 80 : LANDING.includes(q.state) || q.arrived)) return '着艦機あり';
+    if (this.planes.some(q => q.arrived && q.x > 80)) return '着艦機あり';
     if (this.planes.some(q => q !== p && q.state === 'launch')) return '前の機が離れるのを待つ';
-    if (this.moving().some(m => Math.max(m.p.x, m.dest.x) > 86)) return '機体を移動中';
+    if (this.moving().some(m => this.kept(m.p).some(q => q.x > BOW_X))) return '機体を移動中';
     if (this.vehicles.some(v => v.z < (p.z > 0 ? 10 : 3.6) && v.x > p.x - 6)) return '人や車両が退避中';
     return '';
   }
@@ -621,6 +623,7 @@ export class Sim {
     const clear = (pts, q) => { const near = o => Math.abs(q.x - o.x) < 12 && Math.abs(q.z - o.z) < 5.9, far = o => Math.hypot(q.x - o.x, q.z - o.z), close = near(pts[0]), d = far(pts[0]); return pts.every(o => !near(o) || (close && far(o) >= d - 0.01)); };
     const mine = r.slice(0, r.length - keep), others = this.moving().map(m => m.p).filter(q => q !== p);
     const by = others.find(q => this.kept(q).some(o => !clear(mine, o))) || this.planes.find(q => q !== p && q.arrived && !clear(mine, q)); if (by) return by;
+    const shot = mine.some(q => q.x > BOW_X) && this.planes.find(q => q !== p && q.state === 'launch' && q.cat && !q.held); if (shot) return shot; // カタパルトが撃ち出すまで、艦首の手前で待つ
     const all = [{ p, go: r.slice(mine.length - 1) }, ...others.map(q => ({ p: q, go: this.rest(q).slice(this.kept(q).length - 1) }))];
     const held = all.map(a => all.map(b => a === b || clear(a.go, b.go[0]))), there = all.map(a => all.map(b => a === b || clear(a.go, b.go.at(-1)))), full = (1 << all.length) - 1, dead = new Set();
     const order = done => done === full || (!dead.has(done) && (all.some((a, i) => !(done >> i & 1) && all.every((b, j) => (done >> j & 1 ? there : held)[i][j]) && order(done | 1 << i)) || (dead.add(done), false)));
@@ -969,7 +972,7 @@ export class Sim {
   }
   startApproach() {
     if (!this.accept || this.landingBlock(true)) return;
-    if (this.planes.some(p => LANDING.includes(p.state) || (p.state === 'launch' && (p.roll ? !this.lv.angle || onStrip(this.runFrom(p)) : !p.curve && !this.lv.angle)))) return;
+    if (this.planes.some(p => LANDING.includes(p.state) || (p.state === 'launch' && p.roll && (!this.lv.angle || onStrip(this.runFrom(p)))))) return;
     const q = this.planes.filter(p => p.state === 'hold').sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || a.fuel - b.fuel)[0];
     if (q) { q.state = 'approach'; q.t = 0; q.first = false; }
   }
