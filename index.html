@@ -1,0 +1,467 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>空母（仮）</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}html,body{margin:0;height:100%;overflow:hidden;background:#2f5f78;color:#eef1ec;font:14px/1.45 "BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;background:#36474f;border:1px solid #5d717a;border-radius:4px;padding:5px 9px;cursor:pointer}button:hover{background:#465962}button:focus-visible{outline:2px solid #ffd84d}button:disabled{opacity:.4;cursor:default}
+.p{background:#1b272ded;border:1px solid #43545c}
+#top{position:fixed;left:0;right:340px;top:0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 14px;border-width:0 0 1px}
+#time{font-size:22px;font-variant-numeric:tabular-nums;font-weight:700}#top .sp{flex:1}
+#accept,#launch{font-weight:700}#accept.on{background:#2c7046}#launch.on{background:#a2611c}#cat{font-weight:700}#cat.on{background:#a2611c}#scramble{font-weight:700;background:#7c342c}#scramble.on{background:#c2452f}#respot{font-weight:700;background:#54491f}#block{color:#ffd27a;font-size:16px;font-weight:700}
+#side{position:fixed;right:0;top:0;bottom:0;width:340px;padding:10px;overflow:auto;border-width:0 0 0 1px}
+.row{padding:7px 9px;margin-bottom:6px;border:1px solid #43545c;border-radius:5px;cursor:pointer;background:#24333a}.row.sel{border-color:#ffd84d}.row.hot,.lab.hot{outline:2px solid #ffd84d}
+.h{display:flex;gap:8px;align-items:baseline}.h b{font-size:16px}.h span:last-child{margin-left:auto}.bar{height:6px;background:#0e161a;border-radius:3px;margin:4px 0}.bar i{display:block;height:100%;border-radius:3px;background:#7fc4a0}.bar i.low{background:#e2694f}
+.why{color:#ffd27a}.ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.op{padding:1px 7px;font-size:13px;background:#1a262b}.op.act{border-color:#7fc4a0;color:#a9e2c3}
+.btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.btns small{width:100%;color:#a9b8bd}
+#bot{position:fixed;left:0;right:340px;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:9px 14px;border-width:1px 0 0;align-items:stretch}
+.card{padding:6px 11px;border:1px solid #5d717a;border-radius:5px;background:#2b3b43;cursor:grab;touch-action:none}.card small{display:block;color:#b8c6ca}.card.busy small{color:#ffd27a}
+.lab{position:fixed;transform:translate(-50%,-100%);padding:1px 6px;border-radius:4px;background:#1b272dd9;font-size:12px;white-space:nowrap;pointer-events:none;text-align:center}.lab .bar{width:44px;height:4px;margin:2px auto}
+.spot{position:fixed;transform:translate(-50%,-50%);padding:2px 7px;border:2px dashed #ffd84d;border-radius:4px;background:#1b272db0;font-size:12px;pointer-events:none;display:none}.drag .spot:not([hidden]){display:block}.spot.hot{background:#ffd84d;color:#222}
+#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-130%);background:#ffd84d;color:#222;padding:3px 9px;border-radius:4px;font-weight:700;display:none}
+#info{position:fixed;left:14px;pointer-events:none;text-shadow:0 1px 3px #000}
+#net:not(:empty){width:fit-content;padding:4px 10px;margin-bottom:4px;border-radius:5px;background:#1b272def;font-weight:700}
+#modal{position:fixed;inset:0;display:grid;place-items:center;background:#0b1216a8}#modal>div{max-width:640px;max-height:94vh;overflow:auto;padding:20px 26px;border-radius:8px}#modal h1{font-size:22px;margin:0 0 8px}#modal li{margin:5px 0}#modal button{font-size:16px;padding:8px 20px;background:#2c7046}#modal button.sub{background:#36474f;font-size:14px}#shop{display:grid;gap:6px;margin:8px 0 12px}.buy{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px solid #43545c;border-radius:5px;background:#24333a}#modal .buy button{white-space:nowrap;font-size:14px;padding:6px 12px}
+.card{width:166px;white-space:nowrap;overflow:hidden}.card[data-card=gun],.card[data-card=bomb]{width:122px}
+#orders{position:fixed;left:12px;right:352px;pointer-events:none}
+#line{position:relative;height:86px;margin-bottom:8px}#next{position:relative;height:66px;margin-top:6px;opacity:.85}#next .it{top:42px;width:134px;font-size:12px;padding:1px 5px}#next.slim .it{top:24px}#orders .bar{position:absolute;left:0;right:0;top:0;height:21px;margin:0;border:1px solid #43545c}#orders .bar i{background:#33464f;border-right:2px solid #fff;border-radius:3px 0 0 3px}
+.ret{position:absolute;top:24px;padding:0 5px;border-radius:4px;background:#24543cee;color:#c9f2da;font-size:12px;line-height:17px;white-space:nowrap}.ret.wait{background:#6b4a1cee;color:#ffe0a8}
+#orders .bar em{position:absolute;top:1px;transform:translateX(-50%);color:#ff7a50;font-style:normal;font-size:15px;line-height:18px;text-shadow:0 0 3px #000,0 0 3px #000}#orders .bar em.ok{color:#7fc4a0}#orders .bar em.bad{color:#8d4a3a}
+.it{position:absolute;top:44px;width:112px;padding:2px 6px;border-radius:4px;border:1px solid #5d717a;background:#1b272dee;font-size:13px;line-height:1.35;white-space:nowrap}
+.it.raid{border-color:#ff7a50}.it.known{background:#6a2a1cee}.it.atk.known{background:#4a4320ee;border-color:#ffd84d}#orders .bar u{position:absolute;height:8px;border-radius:2px;background:#ffd84dcc}#orders .bar u.ok{background:#7fc4a099}#orders .bar u.bad{background:#e2694f99}.it.ok{opacity:.6;border-color:#7fc4a0}.it.bad{opacity:.75;background:#40201aee}.it .slots{letter-spacing:1px;color:#ffd84d}.it .low{color:#ff9d7a;font-weight:700}
+#pick{display:flex;flex-wrap:wrap;gap:5px 8px;pointer-events:auto;width:fit-content;padding:5px 9px 8px;border-radius:6px;font-size:13px;line-height:1.35}#pick p{width:100%;margin:0}#pick p button{margin-left:12px;padding:2px 12px;background:#2c7046;font-weight:700}#pick.fold{align-items:center;padding:4px 8px}#pick.fold button{padding:1px 9px}
+.plan{width:206px;text-align:left;padding:4px 9px;background:#24333a;vertical-align:top;display:flex;flex-direction:column}.plan b{font-size:15px}.plan b small{font-weight:400;font-size:12px;margin-left:6px}.plan.on{border-color:#ffd84d;background:#4a4320}.plan span{display:block}.plan .r{color:#ff9d7a}.plan small .r{display:inline;color:#ff6b52;font-weight:700}.plan small{color:#b8c6ca}
+.spot.broken{display:block;border-color:#ff7a50;color:#ffb59d}
+#mult{color:#ffd84d;font-size:18px;font-weight:700}
+body.port :is(#labels,#orders,#info,#top,#side,#bot){display:none}
+#modal .menu{display:grid;gap:8px;margin-top:14px}#modal .menu small{display:block;font-weight:400;font-size:13px;color:#d5e6da}#modal .dockhead{display:flex;justify-content:space-between;align-items:center}#modal .zones{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#modal .zones button{background:#24333a;font-size:14px;padding:8px 6px}#modal .zones button.on{border-color:#ffd84d;background:#4a4320}.zones i{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#7fc4a0;vertical-align:middle}
+.buy[data-item]{cursor:pointer}.buy.sel{border-color:#ffd84d}.buy.done{opacity:.7}.buy.done span{white-space:nowrap;color:#a9e2c3}
+body.port #modal{background:none;place-items:stretch end}body.port #modal>div{width:470px;border-radius:0;border-width:0 0 0 1px;max-height:none;height:100%;background:#1b272de8}
+#runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
+.ng{color:#ffb59d}
+</style>
+<canvas id="c"></canvas><div id="labels"></div><div id="orders"></div><div id="info"><div id="net"></div><div id="block"></div><div id="log"></div></div>
+<div id="top" class="p"><span id="time"></span><span id="score"></span><button id="launch"></button><button id="accept"></button><button id="strike"></button><button id="scramble"></button><button id="cat"></button><span class="sp"></span><button data-g="pause"></button><button data-g="speed"></button><button data-g="view"></button><button data-g="help">遊び方</button></div>
+<div id="side" class="p"></div><div id="bot" class="p"></div><div id="ghost"></div><div id="modal"></div><svg id="runs"></svg><div id="plots"></div>
+<script type="module">
+import { Sim, SPOTS, LOADS, ALERT, DEFAULT, stopsLanding, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck } from './sim.js';
+import { UPGRADES, ZONES, MOVE, MAG_MOVE, load, save, offers, buy } from './upgrades.js';
+import { BLOCK, HITS_MAX, LOSS } from './orders.js';
+import { View, NET } from './view.js';
+const $ = s => document.querySelector(s);
+const make = () => { const s = new Sim(undefined, port.lv); if (port.start) s.arrange(port.start); s.outfit(port.loads); return s; };
+let port = load(), sim = make(), sel = null, paused = true, speed = 1, drag = null, ended = false;
+const view = new View($('#c'));
+const set = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const opName = o => ({ fuel: '給油', arm: LOADS[o.load]?.name + '積込', move: '→' + SPOTS[o.dest]?.name })[o.kind];
+const place = p => ({ hangar: '格納庫', lift: 'エレベーター', deck: sim.padOf(p) ? sim.padOf(p).at.name : p.spot ? SPOTS[p.spot].name : '移動中', launch: '発艦中', air: p.order ? { attack: '攻撃へ', raid: '迎撃中' }[p.order.kind] : p.load === 'gun' ? '上空警戒中' : '目標なしで飛行中', hold: '上空で待機', approach: '着艦進入', rollout: '着艦', fold: '主翼を折りたたみ中', lost: '喪失' })[p.state];
+const loadName = p => p.load ? LOADS[p.load].name : '兵装なし';
+
+// 甲板上の札
+let labs = {}, spots = {};
+const spotName = k => k[0] === 'H' ? (LIFTS.find(l => l.key === k).edge ? '↓ 格納庫へ' : '格納庫へ') : LIFTS.some(l => l.pad === k) ? '台で待機' : SPOTS[k].name;
+// 行き先の言い方
+const destName = k => { const l = LIFTS.find(l => l.key === k); return l ? LIFTS.length > 1 ? `${l.name}から格納庫へ` : '格納庫へ下ろす' : LIFTS.some(l => l.pad === k) ? `${SPOTS[k].name}で待機` : SPOTS[k].name; };
+// その機体に出す行き先。格納庫にいる機体に「格納庫へ」、台で待機中の機体にほかの台は出さない
+const goals = id => { const p = sim.plane(id), on = sim.padOf(p), going = p.ops.some(o => o.kind === 'move'); return usable().filter(k => p.spot === 'H' ? k[0] !== 'H' || (k === 'H' && going) : on ? (k[0] !== 'H' || k === on.dest) && (k !== on.spot || going) : true); };
+const dropAt = k => { const l = LIFTS.find(l => l.key === k && l.edge); return l ? { x: l.x, z: l.z + l.s * 13.5 } : SPOTS[k]; }; // 舷側から下ろす所は、台で待機する所と重ならないよう舷外に置く
+const usable = () => Object.keys(SPOTS).filter(k => sim.has(k));
+// 改装と機体数に合わせて、艦と札を作り直す
+function refit() {
+  $('#labels').innerHTML = ''; labs = {}; spots = {}; view.refit(sim.lv); if (view.net) view.showNet(true);
+  for (const p of sim.planes) { const d = document.createElement('div'); d.className = 'lab'; $('#labels').append(d); labs[p.id] = d; }
+  for (const id of usable()) { const d = document.createElement('div'); d.className = 'spot'; d.textContent = spotName(id); $('#labels').append(d); spots[id] = d; }
+}
+const leavePort = () => { document.body.classList.remove('port'); view.setDock(false); };
+function newSim() { sim = make(); window.game.sim = sim; ended = false; sel = null; refit(); }
+
+// 予定の時間軸と、次の予定表の選択
+const what = i => `${i.kind === 'raid' ? '敵襲' : '爆装'} ${i.n}機`;
+let folded = null; // 次の予定を決めて選択肢を畳んだ区切り
+// 帯は攻撃を出せる時間、▼は敵襲、その下の番号は機体が帰ってくる時刻
+const along = (s, t0) => Math.max(0, Math.min(100, (s - t0) / BLOCK * 100)).toFixed(1), markAt = i => i.kind === 'raid' && i.known ? i.at : i.about;
+function bands(items, t0) {
+  const end = [-99, -99];
+  return items.filter(i => i.kind === 'attack').sort((a, b) => a.from - b.from).map(i => { // 前の帯とつながるものは下の段へ
+    const k = i.from - end[0] >= 8 ? 0 : i.from - end[1] >= 8 ? 1 : end[0] <= end[1] ? 0 : 1; end[k] = i.at;
+    return `<u class="${i.state || ''}" style="left:${along(i.from, t0)}%;width:${(along(i.at, t0) - along(i.from, t0)).toFixed(1)}%;top:${1 + k * 9}px"></u>`;
+  }).join('') + items.filter(i => i.kind === 'raid').map(i => `<em class="${i.state || ''}" style="left:${along(markAt(i), t0)}%">▼</em>`).join('');
+}
+// 札は時刻の真下に置き、重なる分だけ横へずらす
+function placed(items, t0, w) {
+  const W = $('#orders').clientWidth, cards = [...items].sort((a, b) => markAt(a) - markAt(b)), px = cards.map(i => Math.max(0, W * along(markAt(i), t0) / 100 - w / 2));
+  for (let k = 1; k < px.length; k++) px[k] = Math.max(px[k], px[k - 1] + w + 3);
+  for (let k = px.length - 1, lim = W - w; k >= 0; k--) { px[k] = Math.min(px[k], lim); lim = px[k] - w - 3; }
+  return cards.map((i, k) => [i, Math.round(px[k])]);
+}
+// 帰ってくる機体。近い時刻はまとめる
+function returns(list, t0) {
+  const back = [];
+  for (const [id, s] of list) { const g = back.at(-1); if (g && s - g.s < 13) g.ids.push(id); else back.push({ s, ids: [id] }); }
+  return back.map(g => `<b class="ret" style="left:clamp(0px,calc(${along(g.s, t0)}% - 8px),calc(100% - 60px))">↓${g.ids.join('・')}</b>`).join('');
+}
+// 選んである次の予定表。帰投なら無し
+const ahead = O => O.phase === 'run' && typeof O.next === 'number' ? O.choices[O.next] : null;
+const homing = t => sim.planes.filter(p => p.state === 'air').map(p => [p.id, t + sim.returnIn(p)]).sort((a, b) => a[1] - b[1]);
+function timeline(O, t) {
+  const wait = sim.planes.filter(p => p.state === 'hold'), all = homing(t), late = all.filter(([, s]) => s > O.t0 + BLOCK);
+  return `<div id="line"><div class="bar"><i style="width:${along(t, O.t0)}%"></i>${bands(O.items, O.t0)}</div>${returns(all.filter(a => !late.includes(a)), O.t0)}${late.length && !ahead(O) ? `<b class="ret" style="right:0">↓${late.map(a => a[0]).join('・')}（次の区切り）</b>` : ''}${wait.length ? `<b class="ret wait" style="right:calc(${(100 - along(t, O.t0)).toFixed(1)}% + 12px)">上空待ち ${wait.map(p => p.id).join('・')}</b>` : ''}` + placed(O.items, O.t0, 112).map(([i, left]) => {
+    const raid = i.kind === 'raid', l = i.at - t, n = i.state === 'open' && raid ? O.guards().length : i.got;
+    const when = i.state === 'ok' ? '達成' : i.state === 'bad' ? '失敗' : raid && !i.known ? `${mmss(Math.max(0, i.about - t))}後ごろ` : !raid && t < i.from ? `${mmss(i.from - t)}後から` : `<span class="${l < 30 ? 'low' : ''}">${raid ? '到達まで' : '今出せる'} ${mmss(Math.max(0, l))}</span>`;
+    return `<div class="it ${raid ? 'raid' : 'atk'} ${i.known && i.state === 'open' ? 'known' : ''} ${i.state}" style="left:${left}px"><b>${what(i)}</b> <span class="slots">${'●'.repeat(Math.min(n, i.n))}${'○'.repeat(Math.max(0, i.n - n))}</span><br>${when}</div>`;
+  }).join('') + '</div>';
+}
+// 次の区切りの時間軸。今の区切りの続きで、時刻はどれも今からの残り
+function nextline(O, t) {
+  const c = ahead(O), t0 = O.t0 + BLOCK, wait = t0 - t; if (!c) return '';
+  const back = returns(homing(t).filter(([, s]) => s > t0), t0); // 帰ってくる機体がなければ、その分詰める
+  return `<div id="next" class="${back ? '' : 'slim'}"><div class="bar">${bands(c.items, 0)}</div>${back}` + placed(c.items, 0, 134).map(([i, left]) => `<div class="it ${i.kind === 'raid' ? 'raid' : 'atk'}" style="left:${left}px"><b>${what(i)}</b> ${i.kind === 'raid' ? `${mmss(i.about + wait)}後ごろ` : `${mmss(i.from + wait)}後から`}</div>`).join('') + '</div>';
+}
+function orders() {
+  const O = sim.orders, t = sim.t; let h = '';
+  if (O.phase === 'run' || O.phase === 'choose' && O.blocks) h += timeline(O, t);
+  if (O.phase === 'home') h += `<div id="pick" class="p"><p><b>帰投中</b>　上空に残り ${O.aloft().length}機。全機降ろすと終了します。</p><button data-abandon="1">上空の${O.aloft().length}機を見捨てて離脱（1機につき−${LOSS}）</button></div>`;
+  // 選んだ後は1行に畳める。区切りが替われば次の選択肢はまた開いて出る
+  const chosen = O.phase === 'run' && O.next != null;
+  if (O.offering && chosen && folded === O.plan) h += `<div id="pick" class="p fold"><span>次：<b>${O.next === 'home' ? '帰投する' : O.choices[O.next].name}</b>　あと${mmss(O.t0 + BLOCK - t)}</span><button data-fold="0">変更</button></div>` + nextline(O, t); // 選択肢を開いている間は甲板が隠れるので出さない
+  else if (O.offering) {
+    const stop = O.phase === 'choose', first = stop && !O.blocks;
+    h += `<div id="pick" class="p"><p><b>${first ? '機体を並べて、最初の予定表を選ぶ' : '続けるか、帰投するか'}</b>　${first ? '今は機体の移動も兵装の積み替えも、待たずに済みます。並びと兵装は次の出撃でも使います。' : stop ? '選ぶまで時間は止まっています。指示は出せます。' : `あと${mmss(O.t0 + BLOCK - t)}で切り替わります。それまで選び直せます。`}${O.phase === 'run' ? `<button data-fold="1" ${chosen ? '' : 'disabled'}>これで決定</button>` : ''}</p>`
+      + O.choices.map((c, k) => `<button class="plan ${O.next === k ? 'on' : ''}" data-plan="${k}"><b>${c.name}<small>報酬 ${c.pay.toLocaleString()}・${c.down ? `<span class="r">倍率−${c.down}</span>` : `倍率＋${c.up}`}</small></b>${c.items.map(i => `<span class="${i.kind === 'raid' ? 'r' : ''}">${i.kind === 'raid' ? mmss(i.about) + 'ごろ' : `${mmss(i.from)}～${mmss(i.about)}`}　${what(i)}</span>`).join('')}</button>`).join('')
+      + (first ? '' : `<button class="plan ${O.next === 'home' ? 'on' : ''}" data-plan="home"><b>帰投する</b><span>上空の全機を降ろして確定</span><span>今の報酬 ${O.total.toLocaleString()}</span></button>`) + '</div>';
+  }
+  set($('#orders'), h);
+}
+function ui(now) {
+  const O = sim.orders; set($('#time'), O.phase === 'run' ? mmss(Math.max(0, O.t0 + BLOCK - sim.t)) : O.phase === 'home' ? '帰投' : '停止');
+  const s = sim.stats; set($('#score'), `報酬 <b>${sim.orders.total.toLocaleString()}</b>　<span id="mult">×${sim.orders.mult.toFixed(1)}</span>　被弾 ${O.hits}/${HITS_MAX}　喪失 ${s.lost}`);
+  orders();
+  const a = $('#accept'); a.className = sim.accept ? 'on' : ''; set(a, sim.accept ? '着艦受け入れ中' : '着艦を受け入れる');
+  set($('#strike'), `着艦機は${sim.strike ? '格納庫へ' : '前部へ'}`);
+  const sc = sim.planes.some(p => p.scramble), rd = sim.scrambleReady().length; $('#scramble').className = sc ? 'on' : ''; $('#scramble').disabled = !sc && !rd; set($('#scramble'), sc ? '緊急発艦（取消）' : `緊急発艦 ${rd}機`);
+  const ct = $('#cat'); ct.style.display = sim.lv.cat ? '' : 'none'; ct.className = sim.catOn ? 'on' : ''; set(ct, sim.catOn ? '射出中（押すと中止）' : 'カタパルト射出');
+  $('#scramble').style.display = drawn('alert') ? '' : 'none';
+  const l = $('#launch'); l.style.display = drawn('run') ? '' : 'none'; l.className = sim.launching ? 'on' : ''; set(l, sim.launching ? '発艦中（押すと中止）' : '発艦開始');
+  set($('#net'), view.net ? `経路の網（Nで消す${sel ? `・${sel}番機から見た状態` : ''}）　` + [['free', '空き'], ['route', 'これから通る'], ['busy', '機体や人がいる'], ['shut', '発着艦・エレベーターで閉鎖']].map(([k, n]) => `<span style="color:${NET[k]}">━ ${n}</span>`).join('　') : '');
+  const waiting = sim.planes.some(p => p.state === 'hold'), b = sim.landingBlock(true);
+  set($('#block'), waiting && !sim.accept ? '上空で帰還機が待っています' : sim.accept && b ? `着艦できません：${b}` : sim.launchWhy ? `発艦待ち：${sim.launchWhy}` : '');
+  set($('[data-g=pause]'), paused ? '▶ 再開' : '一時停止'); set($('[data-g=speed]'), `速さ ×${speed}`); set($('[data-g=view]'), view.angle === 60 ? '真上から見る' : '斜めから見る');
+  set($('#runs'), paint ? runSvg() + postSvg() : '');
+  if (paint) for (const b of $('#plots').children) { // 枠の大きさに合わせて重ねる
+    if (b.id === 'runline') { const c = view.project(114, 0.2, paint.line); b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; continue; }
+    if (b.dataset.post) continue; if (b.dataset.mag) { const q = MAG, c = view.project(q.x, 0.2, q.z), a = view.project(q.x + MAG.w / 2, 0.2, q.z), t = view.project(q.x, 0.2, q.z + MAG.d / 2); b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; b.style.width = Math.max(24, Math.abs(a.x - c.x) * 2) + 'px'; b.style.height = Math.max(18, Math.abs(t.y - c.y) * 2) + 'px'; continue; }
+    const l = b.dataset.lift && LIFTS[+b.dataset.lift], q = l || paint.list.find(q => q.k === b.dataset.plot); if (!q) continue;
+    const c = view.project(q.x, 0.2, q.z), a = view.project(q.x + (l ? 6 : 5.7), 0.2, q.z), t = view.project(q.x, 0.2, q.z + (l ? 5 : 4));
+    b.style.left = c.x + 'px'; b.style.top = c.y + 'px'; b.style.width = Math.abs(a.x - c.x) * 2 + 'px'; b.style.height = Math.abs(t.y - c.y) * 2 + 'px';
+  }
+  if (paint) for (const [k, q] of Object.entries(pegs())) { const b = $(`#plots [data-post=${k}]`); if (b) { b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; } }
+  $('#orders').style.top = $('#top').offsetHeight + 8 + 'px'; $('#info').style.bottom = $('#bot').offsetHeight + 8 + 'px';
+  set($('#log'), sim.log.filter(l => sim.t - l.t < 9).slice(-4).map(l => `<div>${l.m}</div>`).join(''));
+  set($('#side'), sim.planes.map(p => {
+    const fly = ['hold', 'approach'].includes(p.state), f = Math.round(p.fuel);
+    let h = `<div class="row ${sel === p.id ? 'sel' : ''} ${drag?.over === p.id ? 'hot' : ''}" data-plane="${p.id}"><div class="h"><b>${p.id}番機</b><span>${place(p)}${p.alert ? '・待機' : ''}</span><span>${p.state === 'lost' ? '' : `${loadName(p)}　燃料${f}%`}</span></div>`;
+    if (p.state === 'lost') return h + '</div>';
+    h += `<div class="bar"><i class="${f < 30 ? 'low' : ''}" style="width:${f}%"></i></div>`;
+    if (fly) h += `<div>あと${Math.ceil(sim.holdSeconds(p))}秒飛べる</div>`;
+    if (sim.canRecall(p)) h += `<div class="btns"><button data-act="recall">${p.recall ? '交戦が済んだら戻る（取消）' : '呼び戻す'}</button></div>`;
+    if (p.why) h += `<div class="why">${p.why}</div>`;
+    if (p.ops.length) h += '<div class="ops">' + p.ops.map(o => `<button class="op ${o.state !== 'wait' ? 'act' : ''}" data-cancel="${o.id}" title="押すと取り消し" ${sim.canCancel(o) ? '' : 'disabled'}>${opName(o)} ${sim.canCancel(o) ? '×' : ''}</button>`).join('') + '</div>';
+    if (sel === p.id) {
+      h += `<div class="btns"><button data-act="fuel">給油</button><button data-act="gun">機銃弾</button><button data-act="bomb">爆弾</button>${ALERT.includes(p.spot) ? `<button data-act="alert">${p.alert ? '待機を解く' : 'ここで待機'}</button>` : ''}${p.state === 'hold' ? `<button data-act="first">${p.first ? '優先を解除' : '先に降ろす'}</button>` : ''}<small>移動先</small>`;
+      h += goals(p.id).map(k => `<button data-dest="${k}">${destName(k)}</button>`).join('') + '</div>';
+    }
+    return h + '</div>';
+  }).join(''));
+  const st = v => ({ idle: '待機中', home: '戻り中', fetch: '弾薬置き場', going: '移動中', work: '作業中', standby: '先回り', hook: '取り付き', moving: v.tow ? '牽引中' : '押している' })[v.state] + (v.job ? `・${v.job.p.id}番機` : '');
+  const n = l => sim.rack.filter(x => x === l).length, wait = l => sim.hoist.filter(x => x === l).length;
+  const full = sim.rack.length + sim.hoist.length >= sim.rackMax;
+  set($('#bot'), sim.vehicles.filter(v => v.kind === 'fuel').map(v => `<div class="card ${v.job ? 'busy' : ''}" data-card="${v.id}">${v.name}<small>${st(v)}</small></div>`).join('')
+    + `<button id="respot" ${drawn('run') || drawn('side') ? '' : 'hidden'} ${sim.respotList().length ? '' : 'disabled'}>後部へ<br>並べ直す</button>` + ['gun', 'bomb'].map(l => `<div class="card" data-card="${l}">${LOADS[l].name} ${n(l)}個<small>${wait(l) ? `揚弾中 ${wait(l)}個` : n(l) ? '甲板に用意済み' : '用意なし'}</small></div><button data-hoist="${l}" ${full ? 'disabled' : ''}>${LOADS[l].name}を<br>1つ揚げる</button>`).join('')
+    + `<div class="card" style="cursor:default${sim.lifts[2] ? ';width:auto' : ''}">格納庫 ${sim.hangarCount()}/${sim.cap}機<small>${sim.lifts.map(l => `${sim.lifts[1] ? l.at.name.replace('の台', '') : '台'}：${l.user ? l.user.id + '番機' + (sim.lifts[1] ? '' : 'が使用') : l.y > 0 ? '上昇中' : '空き'}`).join('　')}</small></div>`
+    + sim.vehicles.filter(v => v.kind !== 'fuel').map(v => `<div class="card ${v.job ? 'busy' : ''}" style="cursor:default">${v.name}<small>${st(v)}</small></div>`).join(''));
+  for (const p of sim.planes) {
+    const q = view.planePos(p, now), d = labs[p.id]; d.style.display = q.hide ? 'none' : '';
+    if (q.hide) continue;
+    const c = view.project(q.x, q.y + 5, q.z); d.style.left = c.x + 'px'; d.style.top = c.y - 6 - (SPOTS[p.spot]?.role === 'run' && SPOTS[p.spot].mark % 2 === 0 ? 32 : 0) + 'px'; d.classList.toggle('hot', drag?.over === p.id);
+    const f = Math.round(p.fuel), act = p.ops.filter(o => o.state !== 'wait').map(o => ({ fuel: '給油', arm: '積込', move: p.spot ? '' : opName(o) })[o.kind]).filter(x => x).join('・');
+    set(d, `<b>${p.id}</b> ${p.load === 'bomb' ? '爆' : p.load === 'gun' ? '銃' : '－'}${act ? ' ' + act : ''}<div class="bar"><i class="${f < 30 ? 'low' : ''}" style="width:${f}%"></i></div>`);
+  }
+  const ok = drag?.plane ? goals(drag.plane) : usable();
+  for (const id of usable()) { spots[id].hidden = !ok.includes(id); const c = view.project(dropAt(id).x, 0, dropAt(id).z); spots[id].style.left = c.x + 'px'; spots[id].style.top = c.y + 'px'; spots[id].classList.toggle('hot', drag?.spot === id); const k = sim.isBroken(id); spots[id].classList.toggle('broken', k); set(spots[id], k ? `修理中 ${mmss(sim.broken[id] - sim.t)}` : spotName(id)); }
+  document.body.classList.toggle('drag', !!(drag?.plane && drag.moved));
+}
+
+// ---- 操作 ----
+let clock = 0;
+function near(x, y, list, max) { let best = null, bd = max; for (const [id, c] of list) { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = id; } } return best; }
+const planeAt = (x, y, max = 42) => near(x, y, sim.planes.map(p => [p, view.planePos(p, clock)]).filter(([, q]) => !q.hide).map(([p, q]) => [p.id, view.project(q.x, q.y + 2, q.z)]), max);
+const spotAt = (x, y) => near(x, y, (drag?.plane ? goals(drag.plane) : usable()).map(id => [id, view.project(dropAt(id).x, 0, dropAt(id).z)]), 60);
+const carAt = (x, y) => near(x, y, sim.vehicles.filter(v => v.kind === 'fuel').map(v => [v.id, view.project(v.x, 1, v.z)]), 20);
+function press(t) {
+  const row = t.closest('[data-plane]'), id = row && +row.dataset.plane, d = t.closest('button')?.dataset;
+  if (t.closest('button')?.disabled) return true;
+  const it = !d && t.closest('[data-item]'); if (it) { item = item === it.dataset.item ? null : it.dataset.item; harbor(); return true; }
+  if (d) {
+    if (t.closest('#accept')) sim.setAccept(!sim.accept); else if (t.closest('#launch')) sim.setLaunching(!sim.launching); else if (t.closest('#respot')) sim.respot(); else if (t.closest('#scramble')) sim.scramble(); else if (t.closest('#cat')) sim.setCat(!sim.catOn); else if (t.closest('#strike')) sim.strike = !sim.strike;
+    else if (d.g === 'pause') paused = !paused; else if (d.g === 'speed') speed = speed === 1 ? 2 : 1;
+    else if (d.g === 'view') view.angle = view.angle === 60 ? 89.5 : 60; else if (d.g === 'help') help();
+    else if (d.g === 'start') { $('#modal').style.display = 'none'; paused = false; }
+    else if (d.g === 'port' || d.g === 'dock') { wipe = false; page = d.g; zone = item = null; harbor(); }
+    else if (d.g === 'paint') { openPaint(); repaint(); }
+    else if (d.site) { openPaint(); build(d.site); }
+    else if (d.build) build(d.build, d.kind);
+    else if (d.undo) { const i = +d.undo; if (i === 2 && !port.lv.third) { paint.third = 0; paint.lifts.length = 2; } else { paint.lifts[i] = paint.base[i]; if (!i) paint.swap = port.lv.swap; } paint.sel = null; repaint(); }
+    else if (d.lift) { paint.sel = paint.sel === 'lift' + d.lift ? null : 'lift' + d.lift; repaint(); }
+    else if (d.g === 'paintno') { paint = null; newSim(); harbor(); }
+    else if (d.g === 'paintok') { const l = toSpots(), lv = { ...port.lv }, c = fee(); if (c.sum > port.money) return true; if (c.sum) { port.money -= c.sum; lv.lifts = paint.lifts; if (paint.swap) lv.swap = 1; if (paint.third) lv.third = 1; if (paint.mag) lv.mag = paint.mag; } if (paint.posts) lv.posts = paint.posts; if (l.join() === DEFAULT.join()) delete lv.spots; else lv.spots = l; if (paint.line === baseLine(lv)) delete lv.line; else lv.line = paint.line; port.lv = lv; save(port); paint = null; newSim(); harbor(); }
+    else if (d.g === 'magback') { paint.mag = port.lv.mag || null; paint.sel = null; repaint(); }
+    else if (d.g === 'postback') { const { [paint.sel.slice(4)]: _, ...rest } = paint.posts; paint.posts = rest; paint.sel = null; repaint(); }
+    else if (d.mag || d.post) { const k = d.mag ? 'mag' : 'post' + d.post; paint.sel = paint.sel === k ? null : k; repaint(); }
+    else if (d.g === 'paintline') { paint.line = baseLine(port.lv); repaint(); }
+    else if (d.g === 'paintclear') { paint.list = []; paint.sel = null; repaint(); }
+    else if (d.g === 'paintdel') { paint.list = paint.list.filter(q => q.k !== paint.sel); paint.sel = null; repaint(); }
+    else if (d.set) { new Sim(undefined, { ...draft(), spots: SETS.find(q => q.id === d.set).spots }); paint.list = drawnList(); paint.sel = null; repaint(); }
+    else if (d.role) { const q = paint.list.find(q => q.k === paint.sel); if (q) { if (q.role !== d.role) Object.assign(q, { role: d.role, own: true }); } else paint.role = d.role; repaint(); }
+    else if (d.plot) { paint.sel = paint.sel === d.plot ? null : d.plot; repaint(); }
+    else if (d.zone) { zone = zone?.id === d.zone ? null : ZONES.find(z => z.id === d.zone); item = null; harbor(); }
+    else if (d.g === 'sail') { leavePort(); newSim(); paused = false; $('#modal').style.display = 'none'; }
+    else if (d.g === 'wipe') { if (wipe) { port = { money: 0, lv: {}, runs: 0 }; save(port); } wipe = !wipe; harbor(); }
+    else if (d.buy) { wipe = false; item = d.buy; const old = port.lv, cash = port.money; stuck = ''; if (buy(port, d.buy)) { if ((port.lv.spots || port.lv.lifts || port.lv.mag) && checkPlan(port.lv).some(b => !b.warn)) { port.lv = old; port.money = cash; stuck = d.buy; } else save(port); newSim(); } harbor(); }
+    else if (d.fold) folded = d.fold === '1' ? sim.orders.plan : null;
+    else if (d.plan) { if (sim.setup) { port.start = sim.planes.map(p => p.spot); port.loads = sim.planes.map(p => p.load); save(port); } sim.orders.choose(d.plan === 'home' ? 'home' : +d.plan); } else if (d.abandon) sim.orders.abandon();
+    else if (d.hoist) sim.orderHoist(d.hoist); else if (d.cancel) sim.cancel(id, +d.cancel); else if (d.dest) sim.orderMove(id, d.dest);
+    else if (d.act === 'fuel') sim.orderFuel(id); else if (d.act === 'recall') sim.recall(id); else if (d.act === 'alert') sim.toggleAlert(id); else if (d.act === 'first') sim.prioritize(id); else if (d.act) sim.orderArm(id, d.act);
+    return true;
+  }
+  return false;
+}
+addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const card = e.target.closest('[data-card]');
+  if (card) drag = { card: card.dataset.card, name: LOADS[card.dataset.card]?.name || sim.vehicles.find(v => v.id === card.dataset.card).name };
+  else if (press(e.target)) return;
+  else if (e.target.closest('[data-plane]')) { const id = +e.target.closest('[data-plane]').dataset.plane; drag = { plane: id, name: id + '番機', row: true }; }
+  else if (e.target.id === 'c') {
+    const p = planeAt(e.clientX, e.clientY, 34), c = carAt(e.clientX, e.clientY);
+    if (c && !p) drag = { card: c, name: sim.vehicles.find(v => v.id === c).name };
+    else if (p) { drag = { plane: p, name: p + '番機' }; sel = p; } else { drag = { pan: true }; sel = null; }
+  }
+  if (drag) Object.assign(drag, { x: e.clientX, y: e.clientY });
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (drag.pan) { view.pan = Math.max(-90, Math.min(90, view.pan + (e.clientX - drag.x) * 0.2 / view.zoom)); drag.x = e.clientX; return; }
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (!drag.moved) return;
+  const g = $('#ghost'); g.style.display = 'block'; g.style.left = Math.max(130, Math.min(innerWidth - 130, e.clientX)) + 'px'; g.style.top = e.clientY + 'px'; g.textContent = drag.name;
+  if (drag.plane) {
+    drag.spot = spotAt(e.clientX, e.clientY);
+    g.textContent = drag.name + (!drag.spot ? '' : `→${destName(drag.spot)}` + (sim.setup ? '' : stopsLanding(drag.spot, sim.lv) ? '（いる間は着艦不可）' : ['fore', 'cat', 'mid'].includes(SPOTS[drag.spot].role) ? '（いる間は発艦不可）' : SPOTS[drag.spot].role === 'bow' ? '（いる間は緊急発艦不可）' : ''));
+  }
+  else { const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-plane]'); drag.over = row ? +row.dataset.plane : planeAt(e.clientX, e.clientY, 55); }
+});
+addEventListener('pointerup', () => {
+  if (drag?.moved) {
+    if (drag.plane && drag.spot) sim.orderMove(drag.plane, drag.spot);
+    if (drag.card && drag.over) { sel = drag.over; LOADS[drag.card] ? sim.orderArm(drag.over, drag.card) : sim.orderFuel(drag.over, drag.card); }
+  }
+  else if (drag?.row) sel = sel === drag.plane ? null : drag.plane;
+  drag = null; $('#ghost').style.display = 'none';
+});
+addEventListener('pointercancel', () => { drag = null; $('#ghost').style.display = 'none'; });
+addEventListener('click', e => { if (e.detail === 0) press(e.target); }); // キーボードでのボタン操作
+addEventListener('wheel', e => { if (e.target.id === 'c') view.zoom = Math.max(1, Math.min(3, view.zoom * (e.deltaY < 0 ? 1.12 : 0.89))); }, { passive: true });
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'Space') { e.preventDefault(); if ($('#modal').style.display === 'none') paused = !paused; }
+  if (e.key === 'n') view.showNet(!view.net);
+  if (e.key === 'v') view.angle = view.angle === 60 ? 89.5 : 60;
+  if (e.key === 'l') sim.setAccept(!sim.accept);
+  if (e.key === 'k') sim.setLaunching(!sim.launching);
+  if (e.key === 'r') sim.respot();
+  if (e.key === 'c') sim.setCat(!sim.catOn);
+  if (e.key === 's') sim.scramble();
+  if (+e.key >= 1 && +e.key <= sim.planes.length) sel = +e.key;
+});
+const modal = h => { set($('#modal'), `<div class="p">${h}</div>`); $('#modal').style.display = 'grid'; paused = true; };
+// 母港。稼いだ報酬で改装する
+let paint = null, stuck = ''; // paint: 塗り直し中の下書き { list: 枠, role: 次に置く枠の役割, sel: 選んだ枠か 'line' か 'lift番号', line: 滑走の線, lifts: 台の位置, mag: 弾の置き場(建造時の場所なら null), posts: 待機所, base: 今の台の位置, swap, third: その工事をするか } stuck: 今の枠では買えなかった改装
+const SETS = [ // 出来合いの並び
+  { id: 'std', name: '最初の並び', spots: DEFAULT, can: () => true },
+  { id: 'twin', name: '発艦2列', spots: [...DEFAULT.filter(k => k[0] !== 'S'), ...[-62, -74, -86, -98].map((x, i) => ({ k: 'S' + (i + 1), role: 'run', x, z: 11.5 }))], can: () => true },
+  { id: 'cat', name: 'カタパルト専用', spots: ['S1', 'S2', 'S3', 'S4', 'I1', 'I2', 'F1', 'G1', 'G2', 'G3', 'M1', 'M2', 'M3', 'M4', 'M5', 'R1', 'R2', 'R3', 'R4'], can: lv => lv.cat2 && lv.angle },
+];
+const ROLES = { park: '駐機', run: '発艦列', alert: '緊急発艦' };
+// 今の甲板の枠を、下書き { k, role, x, z, own } の並びに。own: 候補から動かした枠
+const drawnList = () => Object.entries(SPOTS).filter(([k]) => !fixed(k)).map(([k, s]) => ({ k, x: s.x, z: s.z, role: ROLES[s.role] ? s.role : 'park', own: !!s.free }));
+const liftList = () => LIFTS.map(l => l.edge ? { x: l.x, s: l.s, ...(l.wide ? { in: l.inset } : {}) } : { x: l.x, z: l.z });
+function openPaint() { newSim(); paint = { list: drawnList(), role: 'park', sel: null, line: port.lv.line ?? baseLine(port.lv), lifts: liftList(), mag: port.lv.mag || null, posts: port.lv.posts || null, base: liftList(), swap: port.lv.swap, third: port.lv.third }; }
+const magMoved = () => { const a = paint.mag || MAG_AT, b = port.lv.mag || MAG_AT; return a.x !== b.x || a.z !== b.z; };
+// 待機所のつまみの場所。動かしている間は指の所、それ以外は班が実際に待つ所
+const squads = () => sim.vehicles.filter(v => !v.below), squadMark = v => (v.tow ? '牽' : { fuel: '給', push: '員', arm: '兵' }[v.kind]) + v.id.slice(-1), postAt = k => grab?.post === k && grab.moved ? paint.posts[k] : sim.vehicles.find(v => v.id === k).home;
+// つまみは枠に重ならないよう、甲板の外側へ引き出して並べる。待つ所とは線で結ぶ
+function pegs() {
+  const used = [MAG, ...LIFTS].map(q => view.project(q.x, 0.2, q.z)), out = {};
+  for (const v of squads().sort((a, b) => a.home.x - b.home.x)) {
+    const h = postAt(v.id), c = view.project(h.x, 0.2, h.z), s = h.z < 0 ? 1 : -1; let y = c.y + s * 26;
+    while (used.some(u => Math.abs(u.x - c.x) < 25 && Math.abs(u.y - y) < 22)) y += s * 4;
+    used.push(out[v.id] = { x: c.x, y, y0: c.y });
+  }
+  return out;
+}
+const postSvg = () => Object.values(pegs()).map(q => `<line x1="${q.x.toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y0.toFixed(1)}" stroke="#eef1ec" stroke-width="1.5"/><circle cx="${q.x.toFixed(1)}" cy="${q.y0.toFixed(1)}" r="3" fill="#eef1ec"/>`).join('');
+// 工事費。替えたり足したりした台は、その値段に置き場所も含む
+function fee() {
+  const price = id => UPGRADES.find(u => u.id === id).cost[0], list = [];
+  if (paint.swap && !port.lv.swap) list.push(['中央の台を端の台に', price('swap')]); if (paint.third && !port.lv.third) list.push(['3基目のエレベーター', price('third')]);
+  const n = paint.base.filter((b, i) => !(i === 0 && paint.swap && !port.lv.swap) && JSON.stringify(b) !== JSON.stringify(paint.lifts[i])).length; if (n) list.push([`台の移設 ${n}基`, n * MOVE]);
+  if (magMoved()) list.push(['弾の置き場の移設', MAG_MOVE]);
+  return { list, sum: list.reduce((s, l) => s + l[1], 0) };
+}
+// 台を替えるか足すかして、一番無理のない所へ仮に置く
+const SITES = { edge: [{ x: -24, s: 1 }, { x: 84, s: 1 }, { x: 72, s: -1 }, { x: -92, s: -1 }], mid: [{ x: -12, z: -3 }, { x: 26, z: -3 }, { x: -40, z: -3 }, { x: 10, z: -3 }] };
+function build(id, kind = 'edge') {
+  const i = id === 'swap' ? 0 : 2; paint[id] = 1;
+  const best = SITES[kind].map(a => { const lifts = [...paint.lifts]; lifts[i] = a; return { a, n: checkPlan({ ...draft(), lifts }, true).filter(b => !b.warn).length }; }).sort((a, b) => a.n - b.n)[0];
+  paint.lifts[i] = best.a; paint.sel = 'lift' + i; repaint();
+}
+const toSpots = () => paint.list.map(q => q.own ? { k: q.k, role: q.role, x: q.x, z: q.z } : q.k);
+let wipe = false, page = 'port', zone = null, item = null; // page: 母港の画面。'port' 岸壁 'dock' 改装
+function harbor() {
+  if (sim.over) newSim(); // 前の出撃の片付け
+  $('#plots').innerHTML = '';
+  document.body.classList.add('port'); if (view.dock !== page) { view.setDock(page); $('#c').animate([{ opacity: 0 }, { opacity: 1 }], 500); }
+  const list = offers(port), money = `<p style="font-size:18px">貯金 <b>${port.money.toLocaleString()}</b></p>`;
+  if (page === 'port') {
+    const can = list.filter(o => o.price <= port.money).length;
+    modal(`<h1>母港</h1>${money}<div class="menu"><button data-g="sail">出撃する</button><button data-g="dock">改装${can ? `<small>今の貯金で買えるもの ${can}件</small>` : ''}</button><button class="sub" data-g="help">遊び方</button><button class="sub" data-g="wipe">${wipe ? '本当に消す（貯金と改装を全て失う）' : '最初からやり直す'}</button></div>`);
+    return;
+  }
+  view.look = zone && (item && zone.items[item] || zone.look); if (['hoist', 'rack', 'arm'].includes(item)) view.look = { ...view.look, x: MAG.x, z: MAG.z }; // 弾の置き場は動かせる
+  const row = u => {
+    const o = list.find(o => o.id === u.id), n = port.lv[u.id] || 0, many = u.cost.length > 1, text = u.text.call ? u.text(o ? o.n : n) : u.text; if (!o && !n) return '';
+    return `<div class="buy ${item === u.id ? 'sel' : ''} ${o ? '' : 'done'}" data-item="${u.id}"><div><b>${u.name}${many && n ? `　${n}/${u.cost.length}` : ''}</b><br>${text}</div>${o && u.site ? `<button data-site="${u.id}">${o.price.toLocaleString()}<br>場所を決める</button>` : o ? `<button data-buy="${u.id}" ${port.money < o.price ? 'disabled' : ''}>${o.price.toLocaleString()}で買う</button>` : '<span>改装済み</span>'}</div>${stuck === u.id ? '<p class="ng">今の甲板では、枠かエレベーターか弾の置き場の位置が合わず、この改装ができません。先に「甲板の塗り直しと台の移設」で直してください。</p>' : ''}`;
+  };
+  modal(`<div class="dockhead"><h1>改装</h1><button class="sub" data-g="port">母港へ戻る</button></div>${money}<div class="zones">${ZONES.map(z => `<button data-zone="${z.id}" class="${z === zone ? 'on' : ''}">${z.name}${list.some(o => z.items[o.id] && o.price <= port.money) ? '<i></i>' : ''}</button>`).join('')}<button data-g="paint" style="grid-column:1/-1">甲板の塗り直しと台の移設</button></div>${!zone ? '<p>改装する場所を選んでください。緑の点は、今の貯金で買えるものがある場所です。</p>' : `<div id="shop">${UPGRADES.filter(u => zone.items[u.id]).map(row).join('') || '<p>今できる改装はありません。</p>'}</div>`}`);
+}
+// 滑走する機体の翼が通る必須幅と、滑走の線。枠の箱がかかれば、そこに機体がいる間は出られない
+const at2d = (x, z) => { const s = view.project(x, 0.2, z); return s.x.toFixed(1) + ',' + s.y.toFixed(1); };
+const runSvg = () => { const b = runBand(4); return b.sides.length ? `<g opacity=".34" fill="#ffd84d">${b.sides.map(l => `<polygon points="${l.map(([x, z]) => at2d(x, z)).join(' ')}"/>`).join('')}</g><polyline points="${at2d(-60, b.line)} ${at2d(118, b.line)}" fill="none" stroke="#fff3b0" stroke-width="2"/>` : ''; };
+const lineName = z => Math.abs(z) < 0.05 ? '甲板の真ん中' : `真ん中から${z < 0 ? '左舷' : '右舷'}へ${Math.abs(z)}m`;
+const bandNotes = () => { const b = runBand(4), n = b.on.length; const names = b.lift.map(l => l.name).join('と'); return !b.sides.length ? [] : [`<i class="key" style="background:#ffd84d"></i>滑走する翼が通る幅。${n ? `<b>${n}枠</b>がかかっていて、そこに機体がいると滑走発艦が止まります。` : 'かかる枠はありません。'}`, b.strip ? '<b>滑走の線が着艦帯に近すぎる</b>ので、発艦と着艦を同時にできません。' : '', b.lift.length ? `<b>${names}</b>が滑走の通り道にあります。台が動いている間は滑走発艦できません。` : '滑走の線はどの台からも離れているので、台が動いている間も滑走発艦できます。']; };
+// 甲板の塗り直し。下書きをその場で甲板に描き、だめな並びは理由を出す
+const boxes = bad => { // 甲板に重ねる、つかめる枠
+  $('#plots').innerHTML = LIFTS.map((l, i) => `<button class="plot lift ${bad.some(b => b.k === l.pad && !b.warn) ? 'ng' : ''} ${paint.sel === 'lift' + i ? 'sel' : ''}" data-lift="${i}" aria-label="${l.name}">台</button>`).join('') + `<button class="plot mag ${bad.some(b => b.k === 'mag') ? 'ng' : ''} ${paint.sel === 'mag' ? 'sel' : ''}" data-mag="1" aria-label="弾の置き場">弾</button>` + squads().map(v => `<button class="plot post ${v.kind} ${paint.sel === 'post' + v.id ? 'sel' : ''}" data-post="${v.id}" aria-label="${v.name}の待機所">${squadMark(v)}</button>`).join('') + paint.list.map(q => { const ng = bad.some(b => b.k === q.k && !b.warn), w = bad.find(b => b.k === q.k && b.warn); return `<button class="plot ${q.role} ${ng ? 'ng' : w ? w.choke || w.front ? 'choke' : 'deep' : ''} ${paint.sel === q.k ? 'sel' : ''}" data-plot="${q.k}" aria-label="${SPOTS[q.k].name}">${ng ? '！' : q.role === 'run' ? SPOTS[q.k].mark : q.role === 'alert' ? '緊' : ''}</button>`; }).join('') + (paint.list.some(q => q.role === 'run') ? `<button id="runline" class="${paint.sel === 'line' ? 'sel' : ''}" aria-label="滑走の線">⇕</button>` : '');
+};
+const draft = () => ({ ...port.lv, spots: toSpots(), line: paint.line, lifts: paint.lifts, mag: paint.mag || undefined, posts: paint.posts || undefined, swap: paint.swap, third: paint.third });
+function repaint() {
+  const lv = draft(), all0 = checkPlan(lv).map(b => ({ ...b, name: b.name || (b.k && SPOTS[b.k].name) })), bad = all0.filter(b => !b.warn), deep = all0.filter(b => b.warn && b.k && !b.choke && !b.front), chokes = all0.filter(b => b.choke), pick = paint.list.find(q => q.k === paint.sel), role = pick ? pick.role : paint.role, li = /^lift/.test(paint.sel || '') ? +paint.sel.slice(4) : -1;
+  // 下書きの甲板を見せるための仮の艦。機体は全て格納庫に入れておく
+  sim = new Sim(undefined, { ...lv, plane: 0, hangar: 2 }); window.game.sim = sim; sel = null; refit();
+  view.look = { x: 0, y: 0, z: port.lv.angle ? -9 : 0, a: 0, e: 1.35, fit: 128 };
+  const n = paint.list.length, all = 8 + (port.lv.plane || 0);
+  boxes(all0);
+  const notes = [chokes.length ? `<b>${chokes.map(b => b.name).join('、')}</b>${chokes.length > 1 ? 'が全部埋まる' : 'に機体がいる'}と、ほかの${chokes[0].choke}枠が出入りしにくくなります。` : '', deep.length ? `<b>点線の${deep.length}枠</b>は奥まっています。まわりが埋まると出入りできません。` : '', all0.some(b => b.warn && !b.k) ? '甲板が全部埋まると、着艦した機体がエレベーターへ行けません。' : '', !drawn('run') ? '発艦列がないので、滑走発艦はできません。中央線も消えます。' : '', ...bandNotes(), ...liftNotes(lv), ...all0.filter(b => b.front).map(b => `<b>${b.name}</b>に機体がいると、${b.front}へ機体を載せられません。`), !drawn('alert') ? '艦橋脇の枠がないので、緊急発艦はできません。' : drawn('bow') ? '右舷前部に機体がいる間は、緊急発艦できません。' : '', Object.values(SPOTS).filter(s => s.x > 0 && ['fore', 'mid', 'alert', 'bow'].includes(s.role)).length < 3 ? '前寄りの枠が少ないので、着艦した機体の行き場がなくなりやすい並びです。' : ''].filter(x => x);
+  const cost = fee(), short = cost.sum > port.money, L = LIFTS[li], moved = L && (!paint.base[li] || JSON.stringify(paint.base[li]) !== JSON.stringify(paint.lifts[li]));
+  modal(`<div class="dockhead"><h1>甲板の塗り直しと台の移設</h1><button class="sub" data-g="paintno">やめる</button></div><p>甲板を押すと枠を置き、枠を<b>ドラッグすると動かせます</b>。近くの枠には自動でそろいます。${drawn('run') ? '艦首の<b>⇕</b>をドラッグすると、滑走の線が左右に動きます。' : ''}ここまではお金がかかりません。</p>
+<p><b>「台」</b>（エレベーター）もドラッグで動かせます。移設は<b>1基${MOVE.toLocaleString()}</b>で、下のボタンで決めるまでは払いません。</p>
+<p><b>「弾」</b>（弾の置き場）も、甲板の好きな所へ動かせます。移設は<b>${MAG_MOVE.toLocaleString()}</b>。丸いつまみは、<b>各班の待機所</b>です。1班ずつ、無料で動かせます（給＝給油班、員＝甲板員、兵＝兵装班、牽＝牽引車）。</p>
+${paint.sel === 'mag' ? `<p><b>弾の置き場</b>　縁の外へ半分張り出したり、艦橋の前へ出したりもできます。待機所を決めていない兵装班は、この脇で待ちます。</p>${magMoved() ? '<div class="zones"><button data-g="magback" style="grid-column:1/-1">弾の置き場を元に戻す</button></div>' : ''}` : /^post/.test(paint.sel || '') ? `<p><b>${sim.vehicles.find(v => v.id === paint.sel.slice(4)).name}の待機所</b>　枠や機体の通り道にかかる時は、近くの空いた所へ寄ります。</p>${paint.posts?.[paint.sel.slice(4)] ? '<div class="zones"><button data-g="postback" style="grid-column:1/-1">いつもの場所に戻す</button></div>' : ''}` : ''}${L ? `<p><b>${L.name}</b>${L.edge ? L.wide ? '　縁の内側にも外側にも置けます。' : '　縁に沿って動かせます。反対の舷へも移せます。' : ''}</p>` : ''}<div class="zones">${L && moved ? `<button data-undo="${li}" style="grid-column:1/-1">${paint.base[li] ? 'この台を元に戻す' : '3基目をやめる'}</button>` : ''}${port.lv.edge && !paint.swap ? '<button data-build="swap" data-kind="edge" style="grid-column:1/-1">中央の台を端の台に替える（30,000）</button>' : ''}${port.lv.edge && !paint.third ? '<button data-build="third" data-kind="mid">3基目を中央に足す（35,000）</button><button data-build="third" data-kind="edge">3基目を端に足す（35,000）</button>' : ''}</div>
+<p style="font-size:18px">描いた枠 <b>${n}</b>　<small>機体は${all}機、格納庫に${5 + [0, 2, 5][port.lv.hangar || 0]}機まで</small></p>
+<p>${pick ? `<b>${SPOTS[pick.k].name}</b>の役割` : '次に置く枠の役割'}</p><div class="zones" style="grid-template-columns:1fr 1fr 1fr">${Object.entries(ROLES).map(([k, t]) => `<button data-role="${k}" class="${role === k ? 'on' : ''}">${t}</button>`).join('')}${pick ? '<button data-g="paintdel" style="grid-column:1/-1">この枠を消す（Delete）</button>' : ''}</div>
+${drawn('run') ? `<p>滑走の線：<b>${lineName(paint.line)}</b>${paint.line !== baseLine(port.lv) ? '　<button class="sub" data-g="paintline">元に戻す</button>' : ''}</p>` : ''}<p>出来合いの並び</p><div class="zones" style="grid-template-columns:1fr 1fr 1fr">${SETS.filter(q => q.can(port.lv)).map(q => `<button data-set="${q.id}">${q.name}</button>`).join('')}</div>
+${bad.length ? `<p class="ng"><b>この並びでは塗れません</b></p><ul class="ng">${bad.map(b => `<li>${b.k ? b.name + '：' : ''}${b.why}</li>`).join('')}</ul>` : ''}${notes.length ? `<ul>${notes.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+${cost.sum ? `<p>工事費：${cost.list.map(([n, v]) => `${n} ${v.toLocaleString()}`).join('、')}。<b>合計 ${cost.sum.toLocaleString()}</b>（貯金 ${port.money.toLocaleString()}）</p>${short ? `<p class="ng"><b>貯金があと${(cost.sum - port.money).toLocaleString()}足りません。</b></p>` : ''}` : ''}
+<div class="menu"><button data-g="paintok" ${bad.length || short ? 'disabled' : ''}>${cost.sum ? `${cost.sum.toLocaleString()}を払って工事する` : 'この並びで塗る'}</button><button class="sub" data-g="paintclear">枠を全部消す</button></div>`);
+}
+// 近くの枠と、列と12mの間隔をそろえる
+function snap(k, x, z) {
+  x = Math.round(x); z = Math.round(z * 2) / 2; const L = paint.list.filter(q => q.k !== k), row = L.filter(q => Math.abs(q.z - z) < 1.6 && Math.abs(q.x - x) < 45).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  if (row) { z = row.z; const c = L.filter(q => Math.abs(q.z - z) < 0.1).flatMap(q => [q.x - 12, q.x + 12]).filter(c => Math.abs(c - x) < 2.6).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; if (c !== undefined) x = c; }
+  return { x, z };
+}
+const move = (q, x, z) => { if (q.x === x && q.z === z) return false; Object.assign(q, { x, z, own: true }); return true; };
+// 0.5m刻み。真ん中の近くでは真ん中にそろう
+const setLine = z => { z = Math.max(LINE.min, Math.min(LINE.max, Math.round(z * 2) / 2)); if (Math.abs(z) < 0.8 && grab) z = 0; z += 0; if (z === paint.line) return false; paint.line = z; return true; };
+// 台を動かす。中央の台は船体の内側のどこでも、端の台は縁の置ける所へ寄る
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function setLift(i, x, z, snap) {
+  const l = LIFTS[i], old = JSON.stringify(paint.lifts[i]); x = Math.round(x);
+  if (l.edge) { const lv = draft(), s = z < 0 ? -1 : 1, r = onEdge(lv, { x, s }); paint.lifts[i] = { x: r.x, s, ...(r.wide ? { in: Math.abs(z) < deckHalf(lv, s, r.x, 6.2) } : {}) }; }
+  else { x = clamp(x, -95, 70); const m = x > 50 ? 4.5 : 7; z = clamp(Math.round(z * 2) / 2, -m, m); if (snap && Math.abs(z + 3) < 0.8) z = -3; paint.lifts[i] = { x, z: z + 0 }; }
+  return JSON.stringify(paint.lifts[i]) !== old;
+}
+function setMag(x, z) { const p = onDeck(draft(), { x: Math.round(x), z: Math.round(z * 2) / 2 }), old = paint.mag || MAG_AT; if (p.x === old.x && p.z === old.z) return false; paint.mag = p; return true; }
+function setPost(k, x, z) { x = clamp(Math.round(x), -110, 104); paint.posts = { ...paint.posts, [k]: { x, z: z < 0 && x > 22 ? clamp(Math.round(z), -26, -17) : clamp(Math.round(z), 10, 23) } }; return true; }
+let grab = null; // つかんでいる枠か、滑走の線か、台か、弾の置き場か、待機所
+addEventListener('pointerdown', e => {
+  if (!paint || e.button) return;
+  const b = e.target.closest?.('.plot,#runline'); if (!b && !['c', 'modal'].includes(e.target.id)) return; // 母港では、何もない所は #modal が受ける
+  e.stopImmediatePropagation(); e.preventDefault(); document.activeElement?.blur?.(); const at = view.deckAt(e.clientX, e.clientY);
+  if (b?.id === 'runline') { grab = { line: true, dz: paint.line - at.z, px: e.clientX, py: e.clientY, moved: false }; return; }
+  if (b?.dataset.lift) { const i = +b.dataset.lift, l = LIFTS[i]; grab = { lift: i, dx: l.x - at.x, dz: l.z - at.z, px: e.clientX, py: e.clientY, moved: false }; return; }
+  if (b?.dataset.mag || b?.dataset.post) { const k = b.dataset.post, q = k ? postAt(k) : MAG; grab = { ...(k ? { post: k } : { mag: true }), dx: q.x - at.x, dz: q.z - at.z, px: e.clientX, py: e.clientY, moved: false }; return; }
+  if (b) { const q = paint.list.find(q => q.k === b.dataset.plot); grab = { q, dx: q.x - at.x, dz: q.z - at.z, px: e.clientX, py: e.clientY, moved: false }; return; }
+  if (paint.sel) { paint.sel = null; repaint(); return; }
+  if (Math.abs(at.x) > 118 || at.z > 21 || at.z < (port.lv.sponson && at.x > 14 ? -27 : -16)) return;
+  let i = 1; while (paint.list.some(q => q.k === 'X' + i)) i++;
+  paint.list.push({ k: 'X' + i, role: paint.role, ...snap(null, at.x, at.z), own: true }); repaint();
+}, true);
+addEventListener('pointermove', e => {
+  if (!grab) return; e.stopImmediatePropagation();
+  if (!grab.moved && Math.hypot(e.clientX - grab.px, e.clientY - grab.py) < 4) return;
+  grab.moved = true; const at = view.deckAt(e.clientX, e.clientY);
+  if (grab.line) { if (setLine(at.z + grab.dz)) boxes(checkPlan(draft(), true)); return; }
+  if (grab.lift !== undefined) { if (setLift(grab.lift, at.x + grab.dx, at.z + grab.dz, true)) boxes(checkPlan(draft(), true)); return; }
+  if (grab.mag) { if (setMag(at.x + grab.dx, at.z + grab.dz)) boxes(checkPlan(draft(), true)); return; }
+  if (grab.post) { setPost(grab.post, at.x + grab.dx, at.z + grab.dz); return; }
+  const t = snap(grab.q.k, at.x + grab.dx, at.z + grab.dz);
+  if (move(grab.q, t.x, t.z)) boxes(checkPlan(draft(), true));
+}, true);
+const drop = e => { if (!grab) return; e.stopImmediatePropagation(); const g = grab; grab = null; if (g.line) { paint.sel = g.moved || paint.sel !== 'line' ? 'line' : null; repaint(); return; } if (g.lift !== undefined || g.mag || g.post) { const k = g.mag ? 'mag' : g.post ? 'post' + g.post : 'lift' + g.lift; paint.sel = g.moved || paint.sel !== k ? k : null; repaint(); return; } paint.sel = g.moved || paint.sel !== g.q.k ? g.q.k : null; repaint(); };
+addEventListener('pointerup', drop, true); addEventListener('pointercancel', drop, true);
+addEventListener('keydown', e => {
+  if (!paint) return; const q = paint.list.find(q => q.k === paint.sel), d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 0.5], ArrowDown: [0, -0.5] }[e.key]; // 艦首は画面の左
+  if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();
+  if (paint.sel === 'line' && d) { e.preventDefault(); if (d[1] && setLine(paint.line + d[1])) repaint(); return; }
+  if (/^lift/.test(paint.sel || '') && d) { e.preventDefault(); const i = +paint.sel.slice(4), l = LIFTS[i]; if (setLift(i, l.x + d[0], l.z + d[1] * (l.edge ? 30 * (l.wide ? 1 : 0) : 1))) repaint(); return; }
+  if (paint.sel === 'mag' && d) { e.preventDefault(); if (setMag(MAG.x + d[0], MAG.z + d[1])) repaint(); return; }
+  if (/^post/.test(paint.sel || '') && d) { e.preventDefault(); const k = paint.sel.slice(4), h = paint.posts?.[k] || postAt(k); setPost(k, h.x + d[0], h.z + d[1] * 2); repaint(); return; }
+  if ((paint.sel === 'line' || /^(lift|mag|post)/.test(paint.sel || '')) && e.key === 'Escape') { paint.sel = null; repaint(); return; }
+  if (!q) return;
+  if (d) { e.preventDefault(); move(q, q.x + d[0], q.z + d[1]); repaint(); } else if (e.key === 'Delete' || e.key === 'Backspace') { paint.list = paint.list.filter(o => o !== q); paint.sel = null; repaint(); } else if (e.key === 'Escape') { paint.sel = null; repaint(); }
+}, true);
+function help() {
+  modal(`<h1>予定表をこなして稼ぎ、自分で引き際を決める</h1><ul>
+<li>約5分の<b>予定表を3つから選びます</b>。終わりの1分前に次の3つが出るので、<b>続けるか帰投するか</b>を決めます。「これで決定」で選択肢を畳め、「変更」でまた開けます。<b>全て達成すると倍率が上がり</b>、続けるほど予定はきつくなります。<b>5回目からは、堅実を選ぶと倍率が下がります</b>。</li>
+<li><b>爆装</b>は、<b>決まった時間帯の間に</b>、爆弾を積んだ機体をその数だけ飛ばせば達成です。先に並べて「発艦開始」を押しておくと、時間帯が開いた時に必要な数だけ飛び立ちます。攻撃を終えた機体は、自分で帰ってきます。</li>
+<li><b>敵襲</b>は、来た時に機銃弾を積んだ機体がその数だけ上空にいれば撃退できます。正確な時刻は直前に分かり、<b>警戒機が2機上がっていれば早く分かります</b>。警戒機は燃料が続くまで飛び、一覧の<b>「呼び戻す」</b>でいつでも帰せます。足りないと被弾して倍率が下がり、置き場所が1か所しばらく使えなくなります。</li>
+<li><b>帰投</b>は、上空の全機を降ろすと完了です。<b>被弾が3回になると強制終了</b>し、倍率で上乗せした分を失います。失った機体は1機500の減額で、次の出撃までに補充されます。</li>
+<li><b>最初の予定表を選ぶ前</b>は、全機が整備済みです。機体を好きな場所へ並べ、兵装を積み替えるのもすぐ終わります。並びと兵装は次の出撃にも引き継がれます。</li>
+<li>上の時間軸は、<b>黄色の帯</b>が爆装を出せる時間、<b>赤い▼</b>が敵襲、白い線が今です。<b>緑の「↓3・5」</b>は3番機と5番機が帰ってくる時刻で、警戒機は燃料が続く限り飛んだ場合です。次の予定表を選んで「これで決定」を押すと、その区切りの時間軸も下に並びます。</li>
+<li>確定した報酬は<b>母港</b>の貯金になり、艦の改装に使えます。機体を置く枠は、改装の画面の<b>「甲板の塗り直しと台の移設」</b>で、お金をかけずに描き変えられます。<b>エレベーターの場所</b>も同じ画面で動かせますが、こちらは工事費がかかります。<b>弾の置き場</b>（工事費あり）と、<b>各班の待機所</b>（無料）も動かせるので、邪魔な物を脇へ寄せて枠を増やせます。</li>
+<li><b>後部に並べた機体が、発艦1番から順に自走で飛び立ちます。</b>先頭の整備が終わらないと、後ろも出られません。滑走する翼が通る所に機体がいる間も出られません。<b>滑走の線は「甲板の塗り直しと台の移設」で左右に動かせます。</b>線から離して並べれば、脇に機体を置いたまま飛び立てます。</li>
+<li>下の<b>給油班・機銃弾・爆弾を機体へドラッグ</b>すると、整備に向かいます。発艦には燃料50%以上と兵装が必要です。兵装を指示すると、足りない燃料も一緒に頼みます（要らなければ×で取り消し）。爆弾は揚げるのに時間がかかるので、早めに用意を。</li>
+<li><b>「着艦を受け入れる」</b>と、上空の機体が順に降り、自走で前へ抜けます。${sim.lv.angle ? '<b>斜めの着艦帯へ降りるので、後部に並べたまま、発艦と同時に受け入れられます。</b>' : '後部を空けておいてください。'}燃料が尽きると機体を失います。</li>
+<li><b>「後部へ並べ直す」</b>で、前にいる機体を甲板員がまとめて押し戻します。1機ずつドラッグで置き場所や順番を変えることもできます。<b>前へは自走、後ろへは人力</b>なので、後ろへは時間がかかります。${sim.lv.tow ? '牽引車が空いていれば、人より速く引いていきます。' : ''}</li>
+<li><b>緊急発艦</b>：艦橋脇で機銃弾と燃料を整えた機体は、後部の列を待たずに出られます。右舷寄りを抜けるので、<b>前部に機体がいても、エレベーターや着艦の最中でも</b>飛べます。${sim.lv.cat2 ? '<b>右舷カタパルトに機体がいる間だけは出られません。</b>射出中なら、整った機体を撃ち出してから出ます。' : ''}「ここで待機」にすると、並べ直しで動かされません。</li>
+${sim.lv.cat ? `<li><b>カタパルト射出</b>を入れると、カタパルトに載っている機体が艦首から飛び立ちます。載せる機体は、<b>カタパルトへドラッグ</b>して決めます。先客がいても予約でき、空くと、動ける機体から頼んだ順に載ります。射出したあとは、次まで間が空きます。${sim.lv.cat2 ? '<b>2基あるので、2機を続けて出せます。</b>' : ''}</li>` : ""}
+<li><b>後部脇</b>は、次の編隊を控えさせる場所です。発艦の邪魔になりません。${sim.lv.wide ? "張り出しの上なので、着艦の邪魔にもなりません。" : "着艦の邪魔にはなります。"}</li>
+<li>機体をエレベーターの<b>「格納庫へ」</b>にドラッグすると、下の格納庫へ下ります。<b>格納庫の整備は速く、爆弾を揚げる手間もありません。</b>右の一覧から甲板へドラッグすると上がってきます。運べるのは1台に1機ずつです。滑走の通り道にある台は、使用中は滑走発艦できません。${LIFTS.some(l => l.edge) ? '<b>舷側の台は、発艦の最中でも動かせます。</b>上げるときは、行き先に近い空いた台を自動で選びます。載せる機体は台の前まで自走し、内側へ向き直ってから甲板員が後ろ向きに押し込みます。台に機体を載せたまま待機させることもでき、その間、舷側の台は上げ下ろしに使えません。' : ''}</li>
+<li>甲板の線は経路です。<b>水色</b>は自走、<b>黄</b>は人力、<b>白</b>は予約、<b>橙</b>は待ち。指示は飛行中の機体にも予約でき、移動中の機体は行き先を変えられます。機体は、空いている一番短い道を自分で選びます。</li></ul>
+<p>Space 一時停止（停止中も指示できます）　K 発艦　${sim.lv.cat ? 'C カタパルト　' : ''}S 緊急発艦　L 着艦　R 並べ直し　V 視点　N 移動経路の網　1～8 機体を選ぶ　ホイール 拡大</p><button data-g="${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? 'port' : 'start'}">${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? '母港へ' : '閉じて始める'}</button>`);
+}
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  const sd = paused ? 0 : dt * speed;
+  for (let r = sd; r > 0; r -= 0.05) sim.step(Math.min(r, 0.05));
+  clock += sd;
+  view.render(sim, sel, dt, clock, sd, view.dock ? 470 : 340, drag?.plane && drag.moved && drag.spot && !sim.setup && sim.plane(drag.plane).state !== 'lost' ? { id: drag.plane, spot: drag.spot } : null); ui(clock);
+  if (sim.over && !ended) {
+    ended = true; const s = sim.stats, O = sim.orders, R = O.result; port.money += O.total; port.runs++; save(port);
+    modal(`<h1>${R.ok ? '帰投完了' : '損傷がひどく、作戦中止'}</h1><p style="font-size:20px">報酬 <b>${O.total.toLocaleString()}</b></p><p>基本 ${Math.round(O.base).toLocaleString()}＋倍率の上乗せ ${Math.round(O.bonus).toLocaleString()}${R.dropped ? `（${R.dropped.toLocaleString()}を失った）` : ''}${s.lost ? `−喪失 ${(s.lost * LOSS).toLocaleString()}` : ''}<br>最後の倍率 ×${O.mult.toFixed(1)}　予定表 ${O.blocks}回（全達成 ${O.clear}回）<br>達成 ${O.done}件・失敗 ${O.failed}件・被弾 ${O.hits}回</p><p>発艦 <b>${s.gun + s.bomb}</b>機（機銃 ${s.gun}・爆装 ${s.bomb}）<br>着艦 ${s.landed}機　着艦やり直し ${s.waveoff}回　喪失 ${s.lost}機</p><button data-g="port">母港へ（貯金 ${port.money.toLocaleString()}）</button>`);
+  }
+  requestAnimationFrame(frame);
+}
+window.game = { sim, view }; refit(); port.runs ? harbor() : help();
+requestAnimationFrame(frame);
+</script></html>
