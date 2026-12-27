@@ -56,6 +56,7 @@ const AHEAD = 16; // 動いている機体が、自分の前に押さえてお�
 const T = { burn: 0.5, home: 50, minMission: 45, approach: 12, commit: 5, rollout: 3, fold: 5, spread: 3, run: 6, hook: 2, reload: 25, push: 6, tow: 9, taxi: 12, lift: 6, shift: 2, drive: 15, walk: 10, pump: 5 };
 export const TIMES = T;
 const below = k => k[0] === 'H'; // 格納庫行きか
+const CROSSING = '前を人や車両が横切り中';
 const LANDING = ['approach', 'rollout', 'fold'];
 
 // 他の機体を気にしない、一番短い道筋。画面の経路表示に使う
@@ -518,7 +519,7 @@ export class Sim {
     if (this.liftBusy({ x: p.x, z: p.z, role: 'alert' })) return 'エレベーター使用中'; // 台の穴の上は走れない
     if (this.moving().some(m => this.rest(m.p).some(q => q.x > p.x - 12 && q.z > -4.2))) return '前を機体が移動中';
     if (this.planes.some(q => q.arrived && q.z > -4.5 && q.x > p.x - 12)) return '前に機体が止まっている';
-    if (this.vehicles.some(v => this.inScramblePath(p, v.x, v.z))) return '前を人や車両が横切り中';
+    if (this.vehicles.some(v => this.inScramblePath(p, v.x, v.z))) return CROSSING;
     return '';
   }
   // 今、その発着艦(zones の id)を止めている機体・人車・据えた物。landingBlock, scrambleBlock, launchBlock のうち、場所をふさいでいるものと同じ条件
@@ -776,16 +777,21 @@ export class Sim {
     return { x: p.x + (kind === 'fuel' ? -3 : 3), z: p.z + (p.z > 0 ? -4 : p.z === DECK.line ? 3.9 : 4.5) };
   }
   go(v, to) {
-    const lane = 8, D = MAG.d / 2 + 1.4, W = MAG.w / 2 + 1.4; v.path = [];
+    const D = MAG.d / 2 + 1.4, W = MAG.w / 2 + 1.4; v.path = [];
     // 縦に進む時、弾の置き場があれば脇を回る
     const side = (x, a, b) => Math.abs(MAG.x - x) < W && (MAG.z - a) * (MAG.z - b) < 0 ? MAG.x + (x < MAG.x ? -W : W) : null;
     const down = (x, a, b) => { const s = side(x, a, b); if (s !== null) v.path.push({ x: s, z: a }, { x: s, z: b }); v.path.push({ x, z: b }); };
-    if (Math.abs(v.x - to.x) > 8) {
-      down(v.x, v.z, lane); const d = Math.sign(to.x - v.x); // 通り道にかかる中央の台と弾の置き場は、よけて回る
+    const along = (x0, x1, lane) => { const d = Math.sign(x1 - x0); // 通り道にかかる中央の台と弾の置き場は、よけて回る
       const stuff = [...this.lifts.filter(l => !l.edge && Math.abs(l.at.z - lane) < 7).map(l => ({ x: l.at.x, z: l.at.z - 7.2, r: 8 })), ...(Math.abs(MAG.z - lane) < D ? [{ x: MAG.x, z: MAG.z - D - 0.4, r: W }] : [])];
-      for (const { x, z, r } of stuff.filter(a => (a.x - v.x) * d > 0 && (to.x - a.x) * d > 0).sort((a, b) => d * (a.x - b.x))) v.path.push({ x: x - d * (r + 1), z: lane }, { x: x - d * r, z }, { x: x + d * r, z }, { x: x + d * (r + 1), z: lane });
-      v.path.push({ x: to.x, z: lane }); down(to.x, lane, to.z);
-    } else down(to.x, v.z, to.z);
+      for (const { x, z, r } of stuff.filter(a => (a.x - x0) * d > 0 && (x1 - a.x) * d > 0).sort((a, b) => d * (a.x - b.x))) v.path.push({ x: x - d * (r + 1), z: lane }, { x: x - d * r, z }, { x: x + d * r, z }, { x: x + d * (r + 1), z: lane });
+      v.path.push({ x: x1, z: lane });
+    };
+    if (Math.abs(v.x - to.x) <= 8) { down(to.x, v.z, to.z); return; }
+    // ふだんは艦橋側の列を歩く。左舷前部との行き来だけは左舷側の列を歩き、緊急発艦の道はまっすぐ横切る。艦の後ろ寄りとの間は、艦橋脇の機体より後ろで渡る
+    const main = 8, port = -9.5, gate = Math.min(...ALERT.map(k => SPOTS[k].x)) - 8, fore = q => ALERT.length && q.x > gate && q.z < 0;
+    if (!fore(v) && !fore(to)) { down(v.x, v.z, main); along(v.x, to.x, main); down(to.x, main, to.z); return; }
+    if (v.x > gate) down(v.x, v.z, port); else { down(v.x, v.z, main); along(v.x, gate, main); down(gate, main, port); }
+    if (to.x > gate) { along(Math.max(v.x, gate), to.x, port); down(to.x, port, to.z); } else { along(v.x, gate, port); down(gate, port, main); along(gate, to.x, main); down(to.x, main, to.z); }
   }
   follow(o, speed, dt) {
     let d = speed * dt;
@@ -798,6 +804,7 @@ export class Sim {
   }
   // 人や車両が入ってはいけない所か。発艦・着艦の進路と、動いている機体のすぐ前後
   danger(v, x, z) {
+    if (this.clearing && this.t - this.clearing.t < 0.12 && this.inScramblePath(this.clearing.p, x, z)) return true; // 緊急発艦が人の退くのを待っている間は、新しく入らない
     return this.planes.some(p => {
       if (p.state === 'launch') return !p.held && x > p.x - 6 && (p.curve ? (p.roll ? this.inBend(p, x, z) : this.inScramblePath(p, x, z)) : z > p.z - 8 && z < (!p.cat ? p.z + 6.8 : p.z > 0 ? 10 : 3.8));
       if (p.state === 'rollout' || p.state === 'fold' || (p.state === 'approach' && p.t > T.approach - T.commit)) return this.lv.angle ? this.inStrip(x, z, 6.8) : x < 0 && z < 3.8;
@@ -944,7 +951,7 @@ export class Sim {
     const p = list[0], ahead = ALERT.slice(0, ALERT.indexOf(p.spot)).map(s => this.occupant(s)).find(q => q);
     if (ahead && !this.scrambleWhy(ahead)) { ahead.scramble = true; return; } // 後から整った前の機体も一緒に出す
     const b = this.scrambleWhy(p) || (ahead ? `${SPOTS[ahead.spot].name}に${ahead.id}番機` : this.scrambleBlock(p));
-    if (b) { p.why = `緊急発艦待ち：${b}`; return; }
+    if (b) { p.why = `緊急発艦待ち：${b}`; if (b === CROSSING) this.clearing = { p, t: this.t }; return; }
     Object.assign(p, { state: 'launch', phase: 'spread', t: 0, curve: true, roll: false, cat: false, scramble: false, alert: false });
   }
   // 後部の先頭から順に出す。先頭が整わなければ後ろも待つ
@@ -983,7 +990,7 @@ export class Sim {
           if (p.cat ? !this.catOn : !this.launching && (p.roll || !p.curve)) { p.state = 'deck'; break; } // 中止。翼をたたみ直す
           p.held = false; if (p.wing < 1) break;
           const b = p.cat ? this.catBlock(p) : p.curve && !p.roll ? this.scrambleBlock(p) : this.launchBlock(p) || (this.planes.some(q => q !== p && q.state === 'launch' && q.x < 40) ? '前の機が離れるのを待つ' : '');
-          if (b) { p.why = b; p.held = true; break; } // 出られない間は、人や車両が前を渡ってよい
+          if (b) { p.why = b; p.held = true; if (b === CROSSING) this.clearing = { p, t: this.t }; break; } // 出られない間は、人や車両が前を渡ってよい
           if (p.cat) this.catT[p.spot] = T.reload;
           p.phase = 'run'; p.t = 0; p.x0 = p.x; p.z0 = p.z; p.spot = null; // その場からそのまま滑走
         } else {
