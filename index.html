@@ -36,6 +36,7 @@ body.port :is(#labels,#orders,#info,#top,#side,#bot){display:none}
 .buy[data-item]{cursor:pointer}.buy.sel{border-color:#ffd84d}.buy.done{opacity:.7}.buy.done span{white-space:nowrap;color:#a9e2c3}
 body.port #modal{background:none;place-items:stretch end}body.port #modal>div{width:470px;border-radius:0;border-width:0 0 0 1px;max-height:none;height:100%;background:#1b272de8}
 #runs{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.zones i.key{border-radius:2px;width:22px;height:10px;margin:0 6px 0 0}.key.run{background:#ffd84d}.key.land{background:repeating-linear-gradient(45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.key.alert{background:repeating-linear-gradient(-45deg,#ff3428 0 3px,#5a2620 3px 6px)!important}.zones i.key.run{background:#ffd84d}.roadmode .plot,.roadmode #runline{pointer-events:none;opacity:.45}.roadmode .plot.post{display:none}.plot em{position:absolute;right:0;top:0;padding:0 2px;font-style:normal;font-size:10px;line-height:12px;background:#d4281b;color:#fff}.plot.mag.stop{border-color:#ff4a3a;background:#a3261ae0;color:#fff}.key{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px}#runline{position:fixed;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff3b0;background:#5a4a12;color:#fff3b0;font-size:18px;line-height:1;cursor:ns-resize;touch-action:none}#runline.sel{box-shadow:0 0 0 3px #fff}.plot{position:fixed;transform:translate(-50%,-50%);padding:0;border:2px solid #cfe0e6;border-radius:3px;background:#1b272dc0;color:#eef1ec;font-size:11px;font-weight:700;line-height:1;cursor:grab;touch-action:none;overflow:hidden}.plot.lift{border-color:#e0ac2c;border-width:3px;color:#ffe08a;background:#4a3f1ccc;font-size:13px}.plot.mag{border-color:#8fc46a;border-width:3px;color:#d3f0b8;background:#2c421fcc;font-size:13px}.plot.post{border-radius:50%;border-color:#eef1ec;font-size:10px;width:24px;height:24px}.plot.post.fuel{border-color:#c79be6;color:#e9d3fa}.plot.post.arm{border-color:#e6907f;color:#fad3cb}.plot.post.push{border-color:#e6cd6b;color:#faf0c4}.plot:hover{background:#465962}.plot.run{border-color:#ffd84d;color:#ffd84d}.plot.alert{border-color:#ff9d7a;color:#ff9d7a}.plot.deep{border-style:dashed}.plot.choke{border-color:#ff9a3c;box-shadow:0 0 0 3px #ff9a3c88}.plot.sel{outline:3px solid #fff}.plot.ng{background:#c2452f;border-color:#ffb59d;color:#fff}
+body:not(.port) #modal>div:has(details){width:600px}.steps{margin:10px 0;padding-left:26px;font-size:16px}#modal details{border-top:1px solid #43545c}#modal summary{padding:8px 2px;cursor:pointer;font-weight:700}#modal details ul{margin:0 0 10px;padding-left:22px}
 .ng{color:#ffb59d}
 .h b{white-space:nowrap}.rk{display:inline-block;min-width:20px;padding:0 5px;border-radius:3px;text-align:center;background:var(--k);color:#10181c}.rk.f,.rk.a{color:#fff}.fleet{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #43545c}.fleet .rk{width:16px;min-width:0;height:16px;padding:0}.fleet small{display:block;color:#b8c6ca}.fleet .st{display:flex;align-items:center;gap:6px}.fleet .st b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}#modal .fleet button{padding:5px 11px;white-space:nowrap}#modal .fleet .st button{width:34px;height:34px;padding:0;background:#36474f}
 </style>
@@ -307,7 +308,6 @@ addEventListener('keydown', e => {
   if (e.key === 'r') sim.respot();
   if (e.key === 'c') sim.setCat(!sim.catOn);
   if (e.key === 's') sim.scramble();
-  if (+e.key >= 1 && +e.key <= sim.planes.length) sel = +e.key;
 });
 const modal = h => { set($('#modal'), `<div class="p">${h}</div>`); $('#modal').style.display = 'grid'; paused = true; };
 // 母港。稼いだ報酬で改装する
@@ -547,26 +547,24 @@ addEventListener('keydown', e => {
   if (!q) return;
   if (d) { e.preventDefault(); move(q, q.x + d[0], q.z + d[1]); repaint(); } else if (e.key === 'Delete' || e.key === 'Backspace') { paint.list = paint.list.filter(o => o !== q); paint.sel = null; repaint(); } else if (e.key === 'Escape') { paint.sel = null; repaint(); }
 }, true);
+// 初めて開いた時の案内。細かいことは「遊び方」に任せる
+function intro() {
+  modal(`<h1>空母（仮）</h1><p>機体を飛ばして予定をこなし、稼いだ金で空母を育てるゲームです。</p><ol class="steps"><li>約5分の<b>予定表</b>を選ぶ</li><li><b>「発艦開始」</b>で、爆弾や機銃弾を積んだ機体を飛ばす</li><li>後部を空けて<b>「着艦を受け入れる」</b></li><li>続けるか、稼ぎを持って帰るかを決める</li></ol><p>機体は<b>ドラッグ</b>で動かせます。</p><button data-g="start">始める</button> <button class="sub" data-g="help">くわしい遊び方</button>`);
+}
+// 遊び方。項目ごとに開いて読む
 function help() {
-  modal(`<h1>予定表をこなして稼ぎ、自分で引き際を決める</h1><ul>
-<li>約5分の<b>予定表を3つから選びます</b>。終わりの1分前に次の3つが出るので、<b>続けるか帰投するか</b>を決めます。「これで決定」で選択肢を畳め、「変更」でまた開けます。<b>全て達成すると倍率が上がり</b>、続けるほど予定はきつくなります。<b>5回目からは、堅実を選ぶと倍率が下がります</b>。</li>
-<li><b>爆弾</b>の予定は、<b>決まった時間帯の間に</b>、爆弾をその発数だけ飛ばせば達成です。機体は1機で1発分ですが、2発分を積める機体もあります。先に並べて「発艦開始」を押しておくと、時間帯が開いた時に必要な数だけ飛び立ちます。攻撃を終えた機体は、自分で帰ってきます。</li>
-<li><b>敵襲</b>は、来た時に機銃弾を積んだ機体がその数だけ上空にいれば撃退できます。1機で2機分働く戦闘機もあります。正確な時刻は直前に分かり、<b>警戒機が2機分上がっていれば早く分かります</b>。警戒機は燃料が続くまで飛び、一覧の<b>「呼び戻す」</b>でいつでも帰せます。交戦しなかった機体は、機銃弾を積んだまま帰ります。足りないと被弾して倍率が下がり、置き場所が1か所しばらく使えなくなります。</li>
-<li><b>帰投</b>は、上空の全機を降ろすと完了です。<b>被弾が3回になると強制終了</b>し、倍率で上乗せした分を失います。失った機体は1機500の減額で、次の出撃までに補充されます。</li>
-<li><b>最初の予定表を選ぶ前</b>は、全機が整備済みです。機体を好きな場所へ並べ、兵装を積み替えるのもすぐ終わります。並びと兵装は次の出撃にも引き継がれます。</li>
-<li>上の時間軸は、<b>黄色の帯</b>が攻撃を出せる時間、<b>赤い▼</b>が敵襲、白い線が今です。<b>緑の「↓3・5」</b>は3番機と5番機が帰ってくる時刻で、警戒機は燃料が続く限り飛んだ場合です。次の予定表を選んで「これで決定」を押すと、その区切りの時間軸も下に並びます。</li>
-<li>確定した報酬は<b>母港</b>の貯金になり、艦の改装と、機体を買うのに使えます。積む機体は<b>飛行隊</b>の画面で選びます。機体を置く枠は、改装の画面の<b>「甲板の塗り直しと台の移設」</b>で、お金をかけずに描き変えられます。<b>エレベーターの場所</b>も同じ画面で動かせますが、こちらは工事費がかかります。<b>弾の置き場</b>（工事費あり）と、<b>各班の待機所</b>（無料）も動かせるので、邪魔な物を脇へ寄せて枠を増やせます。</li>
-<li><b>後部に並べた機体が、発艦1番から順に自走で飛び立ちます。</b>先頭の整備が終わらないと、後ろも出られません。滑走する翼が通る所に機体がいる間も出られません。<b>滑走の線は「甲板の塗り直しと台の移設」で左右に動かせます。</b>線から離して並べれば、脇に機体を置いたまま飛び立てます。</li>
-<li>下の<b>給油班・機銃弾・爆弾を機体へドラッグ</b>すると、整備に向かいます。発艦には半分ほどの燃料と兵装が必要です。兵装を指示すると、足りない燃料も一緒に頼みます（要らなければ×で取り消し）。燃料が長くもつ機体は、残りが十分なら頼まずにそのまま出せます。爆弾は揚げるのに時間がかかるので、早めに用意を。</li>
-<li><b>「着艦を受け入れる」</b>と、上空の機体が順に降り、自走で前へ抜けます。${sim.lv.angle ? '<b>斜めの着艦帯へ降りるので、後部に並べたまま、発艦と同時に受け入れられます。</b>' : '後部を空けておいてください。'}燃料が尽きると機体を失います。</li>
-<li><b>「後部へ並べ直す」</b>で、前にいる機体を甲板員がまとめて押し戻します。1機ずつドラッグで置き場所や順番を変えることもできます。<b>前へは自走、後ろへは人力</b>なので、後ろへは時間がかかります。${sim.lv.tow ? '牽引車が空いていれば、人より速く引いていきます。' : ''}</li>
-<li><b>緊急発艦</b>：艦橋脇で機銃弾と燃料を整えた機体は、後部の列を待たずに出られます。右舷寄りを抜けるので、<b>前部に機体がいても、エレベーターや着艦の最中でも</b>飛べます。${sim.lv.cat2 ? '<b>右舷カタパルトに機体がいる間だけは出られません。</b>射出中なら、整った機体を撃ち出してから出ます。' : ''}「ここで待機」にすると、並べ直しで動かされません。</li>
-${sim.lv.cat ? `<li><b>カタパルト射出</b>を入れると、カタパルトに載っている機体が艦首から飛び立ちます。載せる機体は、<b>カタパルトへドラッグ</b>して決めます。先客がいても予約でき、空くと、動ける機体から頼んだ順に載ります。<b>着艦の最中でも撃てます。</b>射出したあとは、次まで間が空きます。${sim.lv.cat2 ? '<b>2基あるので、2機を続けて出せます。</b>' : ''}</li>` : ""}
-<li><b>後部脇</b>は、次の編隊を控えさせる場所です。発艦の邪魔になりません。${sim.lv.wide ? "張り出しの上なので、着艦の邪魔にもなりません。" : "着艦の邪魔にはなります。"}</li>
-<li>機体をエレベーターの<b>「格納庫へ」</b>にドラッグすると、下の格納庫へ下ります。<b>格納庫の整備は速く、爆弾を揚げる手間もありません。</b>右の一覧から甲板へドラッグすると上がってきます。運べるのは1台に1機ずつです。滑走の通り道にある台は、使用中は滑走発艦できません。${LIFTS.some(l => l.edge) ? '<b>舷側の台は、発艦の最中でも動かせます。</b>上げるときは、行き先に近い空いた台を自動で選びます。載せる機体は台の前まで自走し、内側へ向き直ってから甲板員が後ろ向きに押し込みます。台に機体を載せたまま待機させることもでき、その間、舷側の台は上げ下ろしに使えません。' : ''}</li>
-<li><b>「支障エリア」</b>（Z）で、発着艦の邪魔になる範囲を甲板に出せます。赤い網掛けが着艦と緊急発艦、黄色が滑走発艦です。待たされている時は自動で出て、<b>塗りつぶしと赤い輪</b>が原因の機体や人です。</li>
-<li>甲板の線は経路です。<b>水色</b>は自走、<b>黄</b>は人力、<b>白</b>は予約、<b>橙</b>は待ち。指示は飛行中の機体にも予約でき、移動中の機体は行き先を変えられます。機体は、空いている一番短い道を自分で選びます。動いている機体が道をふさぐのは<b>自分のすぐ前後だけ</b>で、道が重なる時は途中で止まって譲ります。</li></ul>
-<p>Space 一時停止（停止中も指示できます）　K 発艦　${sim.lv.cat ? 'C カタパルト　' : ''}S 緊急発艦　L 着艦　R 並べ直し　V 視点　Z 支障エリア　N 移動経路の網　1～8 機体を選ぶ　ホイール 拡大</p><button data-g="${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? 'port' : 'start'}">${sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs ? '母港へ' : '閉じて始める'}</button>`);
+  const L = sim.lv, home = sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs, edge = LIFTS.some(l => l.edge);
+  const part = (name, ...li) => `<details><summary>${name}</summary><ul>${li.filter(x => x).map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+  modal(`<h1>遊び方</h1><p>知りたい項目を押すと開きます。</p>`
+    + part('予定と報酬', '<b>爆弾</b>：黄色の時間帯の間に、その発数だけ飛ばす。', '<b>敵襲</b>：来た時に、機銃弾を積んだ機体がその数だけ上空にいれば撃退。2機分上げておくと、時刻が早く分かる。', '全て達成すると倍率が上がる。5回目からは、堅実を選ぶと下がる。', '被弾3回で強制終了し、倍率の上乗せを失う。機体を失うと1機−500。', '「帰投する」を選び、上空の全機を降ろすと報酬が確定。')
+    + part('発艦', '後部の機体が、発艦1番から順に出る。先頭の整備が終わるまで、後ろも出られない。', '滑走の通り道に機体がいると出られない。', '<b>緊急発艦</b>：艦橋脇で機銃弾を積んだ機体は、列を待たずに出られる。' + (L.cat2 ? '右舷カタパルトに機体がいる間は出られない。' : ''), L.cat && '<b>カタパルト射出</b>：カタパルトへドラッグした機体を撃ち出す。着艦の最中でも撃てる。')
+    + part('着艦', L.angle ? '斜めの着艦帯へ降りるので、後部に機体を並べたまま、発艦と同時に受け入れられる。' : `後部${L.wide ? '（張り出しは除く）' : ''}を空けて受け入れる。発艦とは同時にできない。`, '降りた機体は自分で前へ抜ける。', '燃料が尽きると機体を失う。', '敵襲に備えて飛んでいる機体は、右の一覧の「呼び戻す」で帰せる。')
+    + part('給油と兵装', '下の給油班・機銃弾・爆弾を、機体へドラッグ。', '兵装を頼むと、足りない燃料も一緒に頼む。要らなければ×で取り消し。', '爆弾は甲板へ揚げるのに時間がかかる。早めに用意を。', '最初の予定表を選ぶ前なら、積み替えも移動もすぐ終わる。')
+    + part('機体の移動と格納庫', '前へは自走、後ろへは人が押すので時間がかかる。', '「後部へ並べ直す」で、前の機体をまとめて押し戻す。', 'エレベーターの「格納庫へ」にドラッグすると下り、右の一覧から甲板へドラッグすると上がる。', '格納庫は整備が速く、爆弾を揚げる手間もない。', edge && '舷側の台は、発着艦の最中でも動かせる。機体を載せたまま待機もできる。')
+    + part('母港でできること', '<b>改装</b>：稼いだ金で艦を強化。', '<b>飛行隊</b>：機体を買い、何を何機積むかを選ぶ。', '<b>甲板の塗り直しと台の移設</b>（改装の中）：機体の置き場所、通路、滑走の線を無料で変えられる。エレベーターと弾の置き場の移設は有料。')
+    + part('画面の見方', '上の時間軸：黄色の帯が攻撃を出せる時間、赤い▼が敵襲、白い線が今。緑の「↓3・5」は、3番機と5番機が帰ってくる時刻。', '甲板の線：水色は自走、黄は人力、白は予約、橙は待ち。', '「支障エリア」：発着艦の邪魔になる範囲。赤い輪が、待たせている原因。')
+    + part('キー操作', 'Space：一時停止（停止中も指示できる）', `K：発艦　L：着艦　S：緊急発艦${L.cat ? '　C：カタパルト' : ''}　R：並べ直し`, 'V：視点　Z：支障エリア　N：経路の網　ホイール：拡大')
+    + `<button data-g="${home ? 'port' : 'start'}" style="margin-top:14px">${home ? '母港へ' : sim.t > 0 ? 'ゲームに戻る' : '始める'}</button>`);
 }
 let last = performance.now();
 function frame(t) {
@@ -581,6 +579,6 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
-window.game = { sim, view }; refit(); port.runs ? harbor() : help();
+window.game = { sim, view }; refit(); port.runs ? harbor() : intro();
 requestAnimationFrame(frame);
 </script></html>
