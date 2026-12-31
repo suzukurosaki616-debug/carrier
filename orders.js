@@ -1,5 +1,5 @@
 // 約5分の予定表、敵襲、報酬と倍率、帰投。甲板の処理(sim.js)とは分けてある。
-import { SPOTS, fixed } from './sim.js';
+import { SPOTS, fixed, work } from './sim.js';
 export const BLOCK = 300, HITS_MAX = 3, LOSS = 500;
 export const WINDOW = 60; // 攻撃は締切までのこの秒数の間に出した機体だけを数える
 const OFFER = 60; // 区切りの何秒前から次を選べるか
@@ -11,7 +11,7 @@ const SHORT = [[['a', 170], ['r', 245]], [['r', 150], ['a', 255]]];
 const FULL = [[['a', 165], ['r', 215], ['b', 285]], [['r', 125], ['a', 205], ['b', 285]], [['a', 160], ['b', 220], ['r', 270]]];
 // 4区切り目からの並び。前の攻撃隊が帰ってくる頃に、次の攻撃や敵襲が来る。c: 3度目の攻撃 q: 2度目の敵襲（いつも2機）
 const RUSH = [[['a', 110], ['b', 175], ['r', 220], ['c', 285]], [['r', 115], ['a', 170], ['b', 228], ['c', 295]], [['a', 105], ['r', 155], ['b', 215], ['q', 285]]];
-// 機数 [a, r, b, c]。区切りを重ねるほど後ろの段を使う。4つ目の段から late の並びになる
+// 爆弾の発数と敵の機数 [a, r, b, c]。区切りを重ねるほど後ろの段を使う。4つ目の段から late の並びになる
 const TIERS = [
   { name: '堅実', up: 0.1, times: SHORT, late: FULL, size: [[2, 2], [3, 2], [3, 2], [3, 3, 2], [3, 3, 3], [3, 4, 3]] },
   { name: '標準', up: 0.2, times: FULL, late: RUSH, size: [[2, 2, 2], [3, 2, 2], [3, 4, 3], [3, 3, 3, 2], [3, 3, 3, 3], [3, 4, 3, 3]] },
@@ -58,14 +58,15 @@ export class Orders {
     if (!ok) this.change(-MULT_DOWN);
     this.sim.say(text + (ok ? '' : `。倍率 ×${this.mult.toFixed(1)}`));
   }
-  // 上空で敵襲に備えられる機体
+  // 上空で敵襲に備えられる機体と、何機分か
+  cover() { return this.guards().reduce((s, p) => s + work(p), 0); }
   guards() { return this.sim.planes.filter(p => p.state === 'air' && p.load === 'gun' && !p.order); }
   // 今出せば数えられる攻撃
   open() { return this.items.find(o => o.kind === 'attack' && o.state === 'open' && this.sim.t >= o.from); }
   // 爆装した機体を今は出さない理由。滑走中の機体も数に入れる
   hold() {
     if (this.phase !== 'run') return '';
-    const o = this.open(), out = this.sim.planes.filter(p => p.load === 'bomb' && (p.state === 'launch' || p.state === 'air' && !p.order && !p.spare)).length, t = this.early();
+    const o = this.open(), out = this.sim.planes.filter(p => p.load === 'bomb' && (p.state === 'launch' || p.state === 'air' && !p.order && !p.spare)).reduce((s, p) => s + work(p), 0), t = this.early();
     return o ? (o.got + out < o.n ? '' : '攻撃の数はそろっている') : t ? `攻撃の時間帯まで${Math.ceil(t)}秒` : '次の攻撃を待つ';
   }
   // 次の時間帯が開くまでの秒数。開いているか、残りの攻撃がなければ 0
@@ -75,14 +76,14 @@ export class Orders {
     return o ? Math.max(0, o.from - this.sim.t) : 0;
   }
   attacks() {
-    for (const o of this.items) if (o.kind === 'attack' && !o.known && this.sim.t >= o.from) { o.known = true; this.sim.say(`【攻撃】時間帯に入った。爆装${o.n}機を出せ`); }
+    for (const o of this.items) if (o.kind === 'attack' && !o.known && this.sim.t >= o.from) { o.known = true; this.sim.say(`【攻撃】時間帯に入った。爆弾${o.n}発分を出せ`); }
     for (const o of this.items.filter(o => o.kind === 'attack' && o.state === 'open').sort((a, b) => a.at - b.at)) {
       for (const p of this.sim.planes) {
         if (o.got >= o.n) break;
-        if (p.state === 'air' && p.load === 'bomb' && !p.order && this.sim.t - p.t >= o.from - 0.1) { p.order = o; o.got++; this.earn(ATTACK_PAY); }
+        if (p.state === 'air' && p.load === 'bomb' && !p.order && this.sim.t - p.t >= o.from - 0.1) { const k = Math.min(work(p), o.n - o.got); p.order = o; o.got += k; this.earn(ATTACK_PAY * k); }
       }
-      if (o.got >= o.n) this.close(o, true, `攻撃 達成（${o.n}機）`);
-      else if (this.sim.t >= o.at) this.close(o, false, `攻撃 失敗（${o.n}機中${o.got}機）`);
+      if (o.got >= o.n) this.close(o, true, `攻撃 達成（爆弾${o.n}発分）`);
+      else if (this.sim.t >= o.at) this.close(o, false, `攻撃 失敗（爆弾${o.n}発分のうち${o.got}発分）`);
     }
     for (const p of this.sim.planes) if (p.state === 'air' && p.load === 'bomb' && !p.order && !p.spare) { p.spare = true; this.sim.say(`${p.id}番機は攻撃に数えられない（時間外か、数がそろった後）`); }
   }
@@ -92,11 +93,14 @@ export class Orders {
     for (const o of this.items) {
       if (o.kind !== 'raid' || o.state !== 'open') continue;
       const up = this.guards();
-      if (!o.known && t >= o.at - (up.length >= 2 ? SEEN.cap : SEEN.none)) { o.known = true; this.sim.say(`【敵襲】${o.n}機発見。${Math.ceil(o.at - t)}秒後に到達`); }
+      if (!o.known && t >= o.at - (this.cover() >= 2 ? SEEN.cap : SEEN.none)) { o.known = true; this.sim.say(`【敵襲】${o.n}機発見。${Math.ceil(o.at - t)}秒後に到達`); }
       if (t < o.at) continue;
-      for (const p of up.slice(0, o.n)) { p.order = o; p.fought = true; p.fight = t + FIGHT; o.got++; this.earn(RAID_PAY); }
+      while (o.got < o.n && up.length) { // 残りにちょうど足りる機体から。なければ一番働ける機体
+        const need = o.n - o.got, p = [...up].sort((a, b) => (work(b) >= need) - (work(a) >= need) || (work(a) >= need ? work(a) - work(b) : work(b) - work(a)))[0], k = Math.min(work(p), need);
+        up.splice(up.indexOf(p), 1); p.order = o; p.fought = true; p.fight = t + FIGHT; o.got += k; this.earn(RAID_PAY * k);
+      }
       if (o.got >= o.n) this.close(o, true, `敵${o.n}機を撃退`);
-      else { this.hits++; this.close(o, false, `迎撃が${o.n - o.got}機足りず被弾`); this.damage(); if (this.hits >= HITS_MAX) return this.finish(false); }
+      else { this.hits++; this.close(o, false, `敵${o.n - o.got}機を防げず被弾`); this.damage(); if (this.hits >= HITS_MAX) return this.finish(false); }
     }
   }
   // 空いている置き場所が1か所、しばらく使えなくなる

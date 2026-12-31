@@ -3,6 +3,7 @@ import * as THREE from './lib/three.module.min.js';
 import { SPOTS, drawn, runBand, STOP, LIFTS, PAD, MAG, GUNS, LOADS, deckHalf, rim, DECK, TIMES, routePoints, landZ } from './sim.js';
 import { graph } from './paths.js';
 import { buildDock } from './dock.js';
+import { RANKS } from './upgrades.js';
 export const NET = { free: '#5fe0ff', route: '#ffe14d', busy: '#ff5a4a', shut: '#d77bff' }; // 移動経路の網の色
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
@@ -319,11 +320,12 @@ export class View {
     }
     if (this.mirror) { this.mirror.ball.position.y = 1.7 + (p ? Math.sin(now * 1.3) * 0.7 * (1 - k) : 0); this.mirror.ball.visible = !!p; for (const r of this.mirror.red) r.visible = this.waveT > 0 && Math.floor(now * 5) % 2 === 0; }
   }
-  makePlane(id) {
+  makePlane(id, rank) {
+    const band = rank ? mat(RANKS[rank].color) : M.white;
     const g = new THREE.Group(), P = new THREE.Group(); g.add(P); P.position.y = 1.9;
     const prof = [[0, -5.2], [0.25, -5], [0.55, -3], [0.95, 0], [1.05, 2.5], [0.95, 4], [0.45, 4.5], [0, 4.6]].map(a => new THREE.Vector2(...a));
     mesh(new THREE.LatheGeometry(prof, 14).rotateZ(-Math.PI / 2), M.body, 0, 0, 0, P);
-    mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.7, 14).rotateZ(-Math.PI / 2), M.white, 3.2, 0, 0, P);
+    mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.7, 14).rotateZ(-Math.PI / 2), band, 3.2, 0, 0, P);
     const can = mesh(new THREE.SphereGeometry(0.7, 12, 8), M.glass, 0.6, 0.95, 0, P); can.scale.set(2, 0.9, 0.8);
     box(2.4, 0.22, 5.2, M.body, 1, -0.4, 0, P);
     const tips = [-1, 1].map(s => {
@@ -336,7 +338,7 @@ export class View {
     });
     box(1.4, 0.15, 4.4, M.body, -4.3, 0.2, 0, P);
     const fin = new THREE.Shape(); fin.moveTo(-0.9, 0); fin.lineTo(-0.8, 1.7); fin.lineTo(0, 1.8); fin.lineTo(1, 0);
-    mesh(new THREE.ExtrudeGeometry(fin, { depth: 0.15, bevelEnabled: false }), M.body, -4.3, 0.3, -0.07, P);
+    mesh(new THREE.ExtrudeGeometry(fin, { depth: 0.15, bevelEnabled: false }), rank ? band : M.body, -4.3, 0.3, -0.07, P);
     const gear = new THREE.Group(); P.add(gear);
     for (const z of [-1.6, 1.6]) { box(0.2, 1.3, 0.2, M.steel, 1.8, -0.9, z, gear); mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12).rotateX(Math.PI / 2), M.dark, 1.8, -1.5, z, gear); }
     const prop = mesh(new THREE.CircleGeometry(1.8, 24).rotateY(Math.PI / 2), M.prop, 4.7, 0, 0, P); prop.castShadow = false;
@@ -442,7 +444,7 @@ export class View {
     }
     this.lamp.material.color.setHex(sim.accept ? (sim.landingBlock(true) ? 0xffcc33 : 0x44ff77) : 0xff4433);
     for (const p of sim.planes) {
-      let o = this.planes.get(p.id); if (!o) this.planes.set(p.id, o = this.makePlane(p.id));
+      let o = this.planes.get(p.id); if (!o) this.planes.set(p.id, o = this.makePlane(p.id, p.rank));
       const q = this.planePos(p, now); o.g.visible = !q.hide && !this.look?.fit; o.g.position.set(q.x, q.y, q.z);
       if (q.yaw === null) { // 移動中は進む向きに機首を振る(後退時は尾部から)
         let want = 0;

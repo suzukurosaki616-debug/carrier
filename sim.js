@@ -55,6 +55,12 @@ export const RACK_MAX = 4, MIN_FUEL = 50;
 const AHEAD = 16; // 動いている機体が、自分の前に押さえておく長さ(m)。ノード2個ぶんほど
 const T = { burn: 0.5, home: 50, minMission: 45, approach: 12, commit: 5, rollout: 3, fold: 5, spread: 3, run: 6, hook: 2, reload: 25, push: 6, tow: 9, taxi: 12, lift: 6, shift: 2, drive: 15, walk: 10, pump: 5 };
 export const TIMES = T;
+// 等級ごとの強み。tank: 燃料の容量(白=1) gun: 敵襲で何機分働くか bomb: 爆弾何発分か
+const CRAFT = { '': { tank: 1, gun: 1, bomb: 1 }, g: { tank: 1.6, gun: 1, bomb: 1 }, f: { tank: 1.6, gun: 2, bomb: 1 }, a: { tank: 1.6, gun: 1, bomb: 2 } };
+export const crew = lv => lv.air || Array(8 + (lv.plane || 0)).fill(''); // 積んでいる機体の印
+export const craft = r => CRAFT[r] || CRAFT[''];
+export const work = p => p.load ? p.craft[p.load] : 0; // 今の兵装で何機分・何発分か
+export const left = p => p.fuel * p.craft.tank; // 残りの燃料。白の満タンが100
 const below = k => k[0] === 'H'; // 格納庫行きか
 const BOW_X = 86; // ここより前に機体がいると、カタパルトは撃てない
 const CROSSING = '前を人や車両が横切り中';
@@ -203,6 +209,9 @@ function placeBlock(k, lv) {
   if (r === 'alert' && (z < 4 || x > 30 || x < -8)) return '緊急発艦できるのは艦橋の脇だけ';
   return '';
 }
+// 積める機数。全部埋まると動かす先がないので、置ける数より1つ少ない
+const inside = lv => HANGAR.cap + [0, 2, 5][lv.hangar || 0];
+export function capacity(lv) { layout(lv); return inside(lv) + Object.keys(SPOTS).filter(k => !fixed(k)).length - 1; }
 // その枠の並びが成り立つか。だめな枠と理由の一覧を返す。warn が付いたものは注意だけで、塗ってよい。甲板の設定を書き換えるので、使った後は Sim を作り直すこと
 export function checkPlan(lv, quick) { // quick: ドラッグ中。注意は調べない
   layout(lv); const keys = Object.keys(SPOTS).filter(k => !fixed(k)), out = [], add = (k, why) => { if (!out.some(o => o.k === k)) out.push({ k, why }); };
@@ -241,7 +250,8 @@ export function checkPlan(lv, quick) { // quick: ドラッグ中。注意は調�
   if (!LIFTS.some(l => find(STOP, l, null))) out.push({ k: null, why: '着艦した機体が、どのエレベーターへも行けない' });
   if (jam) out.push({ k: null, warn: true, why: '甲板が埋まると、着艦した機体がエレベーターへ行けない' });
   if (!lv.cat && !AFT.length) out.push({ k: null, why: '発艦する枠がない。発艦列を1つは描く' });
-  const room = 8 + (lv.plane || 0) - HANGAR.cap - [0, 2, 5][lv.hangar || 0]; if (keys.length < room) out.push({ k: null, why: `枠が足りない。あと${room - keys.length}か所` });
+  const room = crew(lv).length - inside(lv) + 1; // 1か所は動かすための空き
+  if (keys.length < room) out.push({ k: null, why: `枠が足りない。あと${room - keys.length}か所` });
   return out;
 }
 
@@ -260,7 +270,7 @@ export function liftNotes(lv) {
 
 export class Sim {
   constructor(rng, lv = {}) {
-    layout(lv); this.lv = lv; this.cap = HANGAR.cap + [0, 2, 5][lv.hangar || 0]; this.liftTime = T.lift - 1.5 * (lv.lift || 0);
+    layout(lv); this.lv = lv; this.cap = inside(lv); this.liftTime = T.lift - 1.5 * (lv.lift || 0);
     this.catOn = false; this.catT = { C: 0, C2: 0 }; // カタパルトを使うか、それぞれ次に撃てるまでの秒数
     this.t = 0; this.orders = new Orders(this, rng); this.accept = false; this.launching = false; this.launchWhy = ''; this.over = false; this.nextOp = 1;
     this.limit = 0; this.broken = {}; // limit: 試験用の打ち切り時刻 broken: 損傷した置き場所と直る時刻
@@ -271,8 +281,8 @@ export class Sim {
     this.strike = false; // 着艦機を格納庫へ下ろすか
     const lift = at => ({ y: 0, user: null, up: false, t: 0, at, dest: at.key, spot: at.pad, edge: at.edge }); // y: 0=甲板 1=格納庫 dest: 下ろすときの行き先 spot: 台の上
     this.lifts = LIFTS.map(lift);
-    this.planes = ['L1', 'L2', 'I1', 'I2', 'F1', 'H', 'H', 'H', ...Array(lv.plane || 0).fill('H')].map(k => SPOTS[k] ? k : 'H').map((spot, i) => ({
-      id: i + 1, state: spot === 'H' ? 'hangar' : 'deck', spot, x: SPOTS[spot].x, z: SPOTS[spot].z,
+    const air = crew(lv); this.planes = air.map((_, i) => ['L1', 'L2', 'I1', 'I2', 'F1'][i] || 'H').map(k => SPOTS[k] ? k : 'H').map((spot, i) => ({
+      id: i + 1, rank: air[i], craft: craft(air[i]), state: spot === 'H' ? 'hangar' : 'deck', spot, x: SPOTS[spot].x, z: SPOTS[spot].z,
       fuel: i < 2 ? 100 : 35, load: i === 0 ? 'gun' : null, ops: [], t: 0, wing: 0, why: '', path: [], taxi: null, arrived: false, alert: false, scramble: false, order: null,
     }));
     const v = (id, kind, name, x, z) => ({ id, kind, name, x, z, home: { x, z }, state: 'idle', path: [], job: null, t: 0, carry: null, extra: null });
@@ -342,7 +352,7 @@ export class Sim {
     if (q) put(q, p.spot); put(p, dest);
   }
   // 全機を整備済みにする。loads がなければ、1番機と艦橋脇は機銃弾、ほかは爆弾
-  outfit(loads) { this.planes.forEach((p, i) => { p.fuel = 100; p.load = loads?.[i] || (i === 0 || ALERT.includes(p.spot) ? 'gun' : 'bomb'); }); }
+  outfit(loads) { this.planes.forEach((p, i) => { p.fuel = 100; p.load = loads?.[i] || (i === 0 || p.rank === 'f' || ALERT.includes(p.spot) ? 'gun' : 'bomb'); }); }
   // 前回の並びを再現する。入りきらない機体は甲板の空きへ
   arrange(spots) {
     const used = new Set(); let inside = 0;
@@ -394,7 +404,7 @@ export class Sim {
   scrambleWhy(p) {
     if (p.state !== 'deck' || !ALERT.includes(p.spot)) return '艦橋脇にいない';
     if (p.ops.length) return '作業が残っている';
-    return p.load !== 'gun' ? '機銃弾だけを積んだ機体が必要' : p.fuel < MIN_FUEL ? '燃料が足りない' : '';
+    return p.load !== 'gun' ? '機銃弾だけを積んだ機体が必要' : left(p) < MIN_FUEL ? '燃料が足りない' : '';
   }
   scrambleReady() { return ALERT.map(s => this.occupant(s)).filter(p => p && !this.scrambleWhy(p)); }
   scramble() {
@@ -412,7 +422,7 @@ export class Sim {
   orderArm(id, load) {
     const p = this.usable(id); if (!p) return;
     if (this.setup) { p.load = load; return; } // 最初の予定表を選ぶまでは、待たずに積み替えられる
-    if (p.fuel < 99 && !p.ops.some(o => o.kind === 'fuel')) this.orderFuel(id); // 兵装を指示したら、足りない燃料も一緒に頼む
+    if (left(p) < 99 && !p.ops.some(o => o.kind === 'fuel')) this.orderFuel(id); // 兵装を指示したら、足りない燃料も一緒に頼む。白の満タンほど残っていれば、そのまま出せる
     const old = p.ops.find(o => o.kind === 'arm');
     if (old) { if (old.load === load) return; this.cancel(id, old.id); }
     if (p.load === load && p.state !== 'air') { this.say(`${id}番機は${LOADS[load].name}を積んでいる`); return; } // 飛行中は、使った後の分として頼める
@@ -439,7 +449,7 @@ export class Sim {
   // 飛行中の機体が、あと何秒で上空に帰ってくるか。帰ってきていれば 0
   returnIn(p) {
     if (p.state !== 'air') return 0;
-    const least = T.minMission - p.t, dry = f => (p.fuel - f) / T.burn;
+    const least = T.minMission - p.t, dry = f => (left(p) - f) / T.burn;
     if (p.recall) return p.order ? Math.max(0, p.fight - this.t) : 0;
     return Math.max(0, Math.min(dry(25), p.load === 'bomb' ? least : Math.max(least, dry(T.home))));
   }
@@ -543,7 +553,7 @@ export class Sim {
     if (this.vehicles.some(v => v.z < (p.z > 0 ? 10 : 3.6) && v.x > p.x - 6)) return '人や車両が退避中';
     return '';
   }
-  unready(p) { return p.ops.length ? '作業が残っている' : p.fuel < MIN_FUEL ? '燃料が足りない' : !p.load ? '兵装がない' : p.load === 'bomb' ? this.orders.hold() : ''; }
+  unready(p) { return p.ops.length ? '作業が残っている' : left(p) < MIN_FUEL ? '燃料が足りない' : !p.load ? '兵装がない' : p.load === 'bomb' ? this.orders.hold() : ''; }
   // カタパルトに載っている機体を撃ち出す。載せるのは移動の指示で、自動では呼ばない
   stepCatapult(dt) {
     for (const k of CATS) {
@@ -973,11 +983,11 @@ export class Sim {
   startApproach() {
     if (!this.accept || this.landingBlock(true)) return;
     if (this.planes.some(p => LANDING.includes(p.state) || (p.state === 'launch' && p.roll && (!this.lv.angle || onStrip(this.runFrom(p)))))) return;
-    const q = this.planes.filter(p => p.state === 'hold').sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || a.fuel - b.fuel)[0];
+    const q = this.planes.filter(p => p.state === 'hold').sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || left(a) - left(b))[0];
     if (q) { q.state = 'approach'; q.t = 0; q.first = false; }
   }
   stepPlane(p, dt) {
-    if (['air', 'hold', 'approach'].includes(p.state)) p.fuel = Math.max(0, p.fuel - T.burn * dt);
+    if (['air', 'hold', 'approach'].includes(p.state)) p.fuel = Math.max(0, p.fuel - T.burn / p.craft.tank * dt);
     p.t += dt;
     switch (p.state) {
       case 'deck':
@@ -1007,7 +1017,7 @@ export class Sim {
         break;
       case 'air':
         // 爆装した機体は攻撃を終えたら戻る。警戒機は燃料が続くまで粘り、呼び戻せば交戦していない時に戻る
-        if (p.load === 'bomb' ? p.t > T.minMission : p.t > T.minMission && p.fuel <= T.home || p.fuel < 25 || (p.recall && !p.order) || this.orders.phase === 'home') { 
+        if (p.load === 'bomb' ? p.t > T.minMission : p.t > T.minMission && left(p) <= T.home || left(p) < 25 || (p.recall && !p.order) || this.orders.phase === 'home') { 
           p.state = 'hold'; p.t = 0; const kept = p.load === 'gun' && !p.fought; this.say(`${p.id}番機 帰還。上空で待機${kept ? '（機銃弾は使っていない）' : ''}`);
           // 交戦しなかった戦闘機は、弾を積んだまま帰る。先に頼んであった同じ弾の積み込みは要らない
           if (!kept) p.load = null; else { const o = p.ops.find(o => o.kind === 'arm' && o.load === 'gun'); if (o) this.cancel(p.id, o.id); }
@@ -1036,5 +1046,5 @@ export class Sim {
     }
   }
   ditch(p, why = '燃料切れで着水。機体を失った') { p.state = 'lost'; p.ops = []; p.spot = null; p.t = 0; this.stats.lost++; this.say(`${p.id}番機 ${why}`); }
-  holdSeconds(p) { return p.fuel / T.burn; }
+  holdSeconds(p) { return left(p) / T.burn; }
 }
