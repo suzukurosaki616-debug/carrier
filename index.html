@@ -43,6 +43,28 @@ body:not(.port) #modal>div:has(details){width:600px}.steps{margin:10px 0;padding
 <canvas id="c"></canvas><div id="labels"></div><div id="orders"></div><div id="info"><div id="net"></div><div id="block"></div><div id="log"></div></div>
 <div id="top" class="p"><span id="time"></span><span id="score"></span><button id="launch"></button><button id="accept"></button><button id="strike"></button><button id="scramble"></button><button id="cat"></button><span class="sp"></span><button data-g="pause"></button><button data-g="speed"></button><button data-g="zones">支障エリア</button><button data-g="view"></button><button data-g="help">遊び方</button></div>
 <div id="side" class="p"></div><div id="bot" class="p"></div><div id="ghost"></div><div id="modal"></div><svg id="runs"></svg><div id="plots"></div>
+<script type="importmap">{"imports":{
+"./arrest.js":"./arrest.js?v=398f3b0e",
+"./bridle.js":"./bridle.js?v=b15be01c",
+"./catapult.js":"./catapult.js?v=1240adda",
+"./deck.js":"./deck.js?v=a51f0d75",
+"./dock.js":"./dock.js?v=43e9909b",
+"./hangar.js":"./hangar.js?v=c5e5fe00",
+"./kit.js":"./kit.js?v=75edfa7b",
+"./lib/three.module.min.js":"./lib/three.module.min.js?v=3e690ac7",
+"./orders.js":"./orders.js?v=5d63d242",
+"./paths.js":"./paths.js?v=50dff7a4",
+"./people.js":"./people.js?v=bbd774be",
+"./planes.js":"./planes.js?v=eeb786fe",
+"./props.js":"./props.js?v=88e12704",
+"./rig.js":"./rig.js?v=4eeb9907",
+"./ship.js":"./ship.js?v=bd39d3de",
+"./sim.js":"./sim.js?v=756f513e",
+"./squad.js":"./squad.js?v=6d1431a5",
+"./tow.js":"./tow.js?v=0c113d99",
+"./upgrades.js":"./upgrades.js?v=4a48b6c8",
+"./view.js":"./view.js?v=dee770a7"
+}}</script>
 <script type="module">
 import { Sim, SPOTS, LOADS, ALERT, DEFAULT, zones, fixed, drawn, checkPlan, runBand, baseLine, LINE, LIFTS, onEdge, deckHalf, liftNotes, MAG, MAG_AT, onDeck, ROADS, work, left, craft, crew, capacity } from './sim.js';
 import { graph } from './paths.js';

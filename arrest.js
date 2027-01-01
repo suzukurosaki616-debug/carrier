@@ -5,7 +5,8 @@ import { asMesh } from './props.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), FWD = V(0, 0, 1), TUBE = new THREE.CylinderGeometry(1, 1, 1, 7).rotateX(Math.PI / 2), R = 0.075, HIGH = 0.2, SEG = 18;
 const CABLE = new THREE.MeshStandardMaterial({ color: 0x747c80, roughness: 0.45, metalness: 0.35 }), ARM = new THREE.MeshStandardMaterial({ color: 0xdfe3e4, roughness: 0.5 });
 const MOUNT = { '': [-5, -0.35], g: [-4.4, 0.05], f: [-3.9, -0.5], a: [-4.6, -0.05] }; // 機種ごとのフックの付け根
-const lay = (o, a, b, r) => { const d = b.clone().sub(a), l = d.length() || 1e-3; o.position.copy(a).add(b).multiplyScalar(0.5); o.scale.set(r, r, l); o.quaternion.setFromUnitVectors(FWD, d.divideScalar(l)); };
+export { TUBE };
+export const lay = (o, a, b, r) => { const d = b.clone().sub(a), l = d.length() || 1e-3; o.position.copy(a).add(b).multiplyScalar(0.5); o.scale.set(r, r, l); o.quaternion.setFromUnitVectors(FWD, d.divideScalar(l)); };
 
 export class Arrest {
   // wires: 索の両端 [[x, z], [x, z]] を艦尾から順に

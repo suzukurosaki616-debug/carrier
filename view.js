@@ -9,6 +9,7 @@ import { Kit } from './kit.js';
 import { asMesh, place, truck, pile, crane, warehouse, lampPost, bollard } from './props.js';
 import { deckMaterial, wear, padTop } from './deck.js';
 import { island, edges, tap, flank, lampStand } from './ship.js';
+import { Towbar } from './tow.js';
 import { Arrest } from './arrest.js';
 import { CatCrew } from './catapult.js';
 import { person, cart, tractor, bombShell, ammoBox, hoseCoil } from './people.js';
@@ -358,7 +359,7 @@ export class View {
       crew.add(c, -2.2, 0.32, 'stand', 'crouch', 'push'); crew.add(c, -2.2, -0.32, 'hips', 'work', 'push'); crew.add(c, 1.9, 0.6, 'stand', 'reach');
     }
     g.scale.setScalar(1.18); // 普段の画面でも見分けられる大きさにする
-    this.scene.add(all); return { g: all, car: g, load, coil, crew, yaw: 0, turn: null, px: v.x, pz: v.z };
+    this.scene.add(all); return { g: all, car: g, bar: v.tow && new Towbar(g), load, coil, crew, yaw: 0, turn: null, px: v.x, pz: v.z };
   }
   resize() {
     const w = innerWidth, h = innerHeight; if (this.w === w && this.h === h) return;
@@ -478,7 +479,8 @@ export class View {
       else if (Math.hypot(dx, dz) > 0.01) o.yaw = Math.atan2(-dz, dx);
       const go = Math.hypot(dx, dz) > 0.004, q = v.state === 'moving' && v.job.p, back = q && (q.x - v.x) * Math.cos(o.yaw) - (q.z - v.z) * Math.sin(o.yaw) < 0; // 機体の前に付いた時は、機体の方を向いて押し戻す
       o.turn ??= o.yaw; const d = Math.atan2(Math.sin(o.yaw - o.turn), Math.cos(o.yaw - o.turn)); o.turn += d * Math.min(1, simDt * 10); // 台車は、くるりと向きを変える
-      o.px = v.x; o.pz = v.z; o.car.position.set(v.x, 0, v.z); o.car.rotation.y = o.turn;
+      const fwd = o.bar ? o.bar.gap : 0; o.px = v.x; o.pz = v.z; o.car.position.set(v.x + fwd * Math.cos(o.turn), 0, v.z - fwd * Math.sin(o.turn)); o.car.rotation.y = o.turn;
+      if (o.bar) o.bar.step(simDt, v.job?.p, this.planes.get(v.job?.p.id), v.state === 'moving' || v.state === 'hook' && v.t > 0.8);
       o.crew.step(simDt, v.x, v.z, v.kind === 'push' ? o.yaw : o.turn, { busy: ['work', 'hook'].includes(v.state), grip: v.state === 'moving' || v.kind === 'arm' && go, back: v.kind === 'push' && back });
       if (o.coil && simDt) { const m = o.crew.men[0].r, up = go; if (up !== o.up) { o.up = up; (up ? m.trunk : o.car).add(o.coil); if (up) { o.coil.position.set(0, 0.52, 0.2); o.coil.rotation.set(1.35, 0, 0); } else { o.coil.position.set(-0.5, 0, 0); o.coil.rotation.set(0, 0, 0); } } } // 移動中は巻いたホースを肩に掛ける
       if (v.kind === 'fuel') this.hose(o, v, dt);
