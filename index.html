@@ -214,9 +214,9 @@ function ui(now) {
 // ---- 操作 ----
 let clock = 0;
 function near(x, y, list, max) { let best = null, bd = max; for (const [id, c] of list) { const d = Math.hypot(c.x - x, c.y - y); if (d < bd) { bd = d; best = id; } } return best; }
-const planeAt = (x, y, max = 42) => near(x, y, sim.planes.map(p => [p, view.planePos(p, clock)]).filter(([, q]) => !q.hide).map(([p, q]) => [p.id, view.project(q.x, q.y + 2, q.z)]), max);
-const spotAt = (x, y) => near(x, y, (drag?.plane ? goals(drag.plane) : usable()).map(id => [id, view.project(dropAt(id).x, 0, dropAt(id).z)]), 60);
-const carAt = (x, y) => near(x, y, sim.vehicles.filter(v => v.kind === 'fuel').map(v => [v.id, view.project(v.x, 1, v.z)]), 20);
+const planeAt = (x, y, max = 42) => near(x, y, sim.planes.map(p => [p, view.planePos(p, clock)]).filter(([, q]) => !q.hide).map(([p, q]) => [p.id, view.project(q.x, q.y + 2, q.z)]), Math.max(max, 18 * view.zoom)); // 寄っている時は、大きく見える分だけ広く拾う
+const spotAt = (x, y) => near(x, y, (drag?.plane ? goals(drag.plane) : usable()).map(id => [id, view.project(dropAt(id).x, 0, dropAt(id).z)]), Math.max(60, 20 * view.zoom));
+const carAt = (x, y) => near(x, y, sim.vehicles.filter(v => v.kind === 'fuel').map(v => [v.id, view.project(v.x, 1, v.z)]), Math.max(20, 9 * view.zoom));
 function press(t) {
   const row = t.closest('[data-plane]'), id = row && +row.dataset.plane, d = t.closest('button')?.dataset;
   if (t.closest('button')?.disabled) return true;
@@ -277,7 +277,7 @@ addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => {
   if (!drag) return;
-  if (drag.pan) { view.pan = Math.max(-90, Math.min(90, view.pan + (e.clientX - drag.x) * 0.2 / view.zoom)); drag.x = e.clientX; return; }
+  if (drag.pan) { const a = view.deckAt(drag.x, drag.y), b = view.deckAt(e.clientX, e.clientY); view.slide(a.x - b.x, a.z - b.z); drag.x = e.clientX; drag.y = e.clientY; return; }
   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true; if (!drag.moved) return;
   const g = $('#ghost'); g.style.display = 'block'; g.style.left = Math.max(130, Math.min(innerWidth - 130, e.clientX)) + 'px'; g.style.top = e.clientY + 'px'; g.textContent = drag.name;
   if (drag.plane) {
@@ -296,7 +296,7 @@ addEventListener('pointerup', () => {
 });
 addEventListener('pointercancel', () => { drag = null; $('#ghost').style.display = 'none'; });
 addEventListener('click', e => { if (e.detail === 0) press(e.target); }); // キーボードでのボタン操作
-addEventListener('wheel', e => { if (e.target.id === 'c') view.zoom = Math.max(1, Math.min(3, view.zoom * (e.deltaY < 0 ? 1.12 : 0.89))); }, { passive: true });
+addEventListener('wheel', e => { if (e.target.id === 'c') view.zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: true });
 addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Space') { e.preventDefault(); if ($('#modal').style.display === 'none') paused = !paused; }
@@ -356,11 +356,11 @@ let wipe = false, page = 'port', zone = null, item = null; // page: 母港の画
 function harbor() {
   if (sim.over) newSim(); // 前の出撃の片付け
   $('#plots').innerHTML = '';
-  document.body.classList.add('port'); const back = page === 'dock' ? 'dock' : 'port', at = $('#modal>div')?.scrollTop || 0; if (view.dock !== back) { view.setDock(back); $('#c').animate([{ opacity: 0 }, { opacity: 1 }], 500); }
+  document.body.classList.add('port'); const back = page === 'squad' ? 'hangar' : page, at = $('#modal>div')?.scrollTop || 0; if (view.dock !== back) { view.setDock(back); $('#c').animate([{ opacity: 0 }, { opacity: 1 }], 500); }
   const list = offers(port), money = `<p style="font-size:18px">貯金 <b>${port.money.toLocaleString()}</b></p>`;
   if (page === 'port') {
     const can = list.filter(o => o.price <= port.money).length;
-    modal(`<h1>母港</h1>${money}<div class="menu"><button data-g="sail">出撃する</button><button data-g="dock">改装${can ? `<small>今の貯金で買えるもの ${can}件</small>` : ''}</button><button data-g="squad">飛行隊<small>積んでいる機体 ${crew(port.lv).length}/${capacity(port.lv)}機</small></button><button class="sub" data-g="help">遊び方</button><button class="sub" data-g="wipe">${wipe ? '本当に消す（貯金と改装を全て失う）' : '最初からやり直す'}</button></div>`);
+    modal(`<h1>母港</h1>${port.runs ? '' : INTRO}${money}<div class="menu"><button data-g="sail">出撃する</button><button data-g="dock">改装${can ? `<small>今の貯金で買えるもの ${can}件</small>` : ''}</button><button data-g="squad">飛行隊<small>積んでいる機体 ${crew(port.lv).length}/${capacity(port.lv)}機</small></button><button class="sub" data-g="help">遊び方</button><button class="sub" data-g="wipe">${wipe ? '本当に消す（貯金と改装を全て失う）' : '最初からやり直す'}</button></div>`);
     return;
   }
   view.look = zone && (item && zone.items[item] || zone.look); if (['hoist', 'rack', 'arm'].includes(item)) view.look = { ...view.look, x: MAG.x, z: MAG.z }; // 弾の置き場は動かせる
@@ -375,7 +375,8 @@ function harbor() {
       const on = air.filter(q => q === r).length, own = on + (port.base[r] || 0), n = RANKS[r].name;
       return `<div class="fleet">${chip('', r)}<div><b>${n}</b><small>${plus(r)}</small></div><div class="st"><button data-air="off" data-r="${r}" aria-label="${n}を1機降ろす" ${on && air.length > 1 ? '' : 'disabled'}>−</button><b>${on} / ${own}</b><button data-air="on" data-r="${r}" aria-label="${n}を1機積む" ${own > on && !full ? '' : 'disabled'}>＋</button></div><button data-air="buy" data-r="${r}" ${port.money < RANKS[r].price ? 'disabled' : ''}>買う ${RANKS[r].price.toLocaleString()}</button></div>`;
     };
-    modal(`<div class="dockhead"><h1>飛行隊</h1><button class="sub" data-g="port">母港へ戻る</button></div>${money}<p style="font-size:18px">空母に積む機体 <b>${air.length} / ${max}機</b></p>${full ? '<p>これ以上は積めません。買った機体は基地に置かれます。</p>' : ''}${front ? '<p class="ng">この数だと、滑走の通り道の枠まで機体で埋まります。そこが空くまで滑走発艦はできません。</p>' : ''}${Object.keys(RANKS).map(line).join('')}<p><small>数字は「積む数 / 持っている数」です。積める数は、格納庫と甲板の枠を合わせた数より1つ少なくなります。1か所は、機体を動かすための空きです。</small></p>`);
+    const order = Object.keys(RANKS); view.showFleet(order.flatMap(r => air.filter(q => q === r)), order.flatMap(r => Array(port.base[r] || 0).fill(r)));
+    modal(`<div class="dockhead"><h1>飛行隊</h1><button class="sub" data-g="port">母港へ戻る</button></div>${money}<p style="font-size:18px">空母に積む機体 <b>${air.length} / ${max}機</b></p>${full ? '<p>これ以上は積めません。買った機体は陸の格納庫に残ります。</p>' : ''}${front ? '<p class="ng">この数だと、滑走の通り道の枠まで機体で埋まります。そこが空くまで滑走発艦はできません。</p>' : ''}${Object.keys(RANKS).map(line).join('')}<p><small>数字は「積む数 / 持っている数」です。積める数は、格納庫と甲板の枠を合わせた数より1つ少なくなります。1か所は、機体を動かすための空きです。</small></p>`);
     $('#modal>div').scrollTop = at; return;
   }
   modal(`<div class="dockhead"><h1>改装</h1><button class="sub" data-g="port">母港へ戻る</button></div>${money}<div class="zones">${ZONES.map(z => `<button data-zone="${z.id}" class="${z === zone ? 'on' : ''}">${z.name}${list.some(o => z.items[o.id] && o.price <= port.money) ? '<i></i>' : ''}</button>`).join('')}<button data-g="paint" style="grid-column:1/-1">甲板の塗り直しと台の移設</button></div>${!zone ? '<p>改装する場所を選んでください。緑の点は、今の貯金で買えるものがある場所です。</p>' : `<div id="shop">${UPGRADES.filter(u => zone.items[u.id]).map(row).join('') || '<p>今できる改装はありません。</p>'}</div>`}`);
@@ -547,13 +548,11 @@ addEventListener('keydown', e => {
   if (!q) return;
   if (d) { e.preventDefault(); move(q, q.x + d[0], q.z + d[1]); repaint(); } else if (e.key === 'Delete' || e.key === 'Backspace') { paint.list = paint.list.filter(o => o !== q); paint.sel = null; repaint(); } else if (e.key === 'Escape') { paint.sel = null; repaint(); }
 }, true);
-// 初めて開いた時の案内。細かいことは「遊び方」に任せる
-function intro() {
-  modal(`<h1>空母（仮）</h1><p>機体を飛ばして予定をこなし、稼いだ金で空母を育てるゲームです。</p><ol class="steps"><li>約5分の<b>予定表</b>を選ぶ</li><li><b>「発艦開始」</b>で、爆弾や機銃弾を積んだ機体を飛ばす</li><li>後部を空けて<b>「着艦を受け入れる」</b></li><li>続けるか、稼ぎを持って帰るかを決める</li></ol><p>機体は<b>ドラッグ</b>で動かせます。</p><button data-g="start">始める</button> <button class="sub" data-g="help">くわしい遊び方</button>`);
-}
+// 初出撃を終えるまで、母港に出しておく案内。細かいことは「遊び方」に任せる
+const INTRO = '<p>機体を飛ばして予定をこなし、稼いだ金で空母を育てるゲームです。</p><ol class="steps"><li>約5分の<b>予定表</b>を選ぶ</li><li><b>「発艦開始」</b>で、爆弾や機銃弾を積んだ機体を飛ばす</li><li>後部を空けて<b>「着艦を受け入れる」</b></li><li>続けるか、稼ぎを持って帰るかを決める</li></ol><p>機体は<b>ドラッグ</b>で動かせます。</p>';
 // 遊び方。項目ごとに開いて読む
 function help() {
-  const L = sim.lv, home = sim.over || !sim.orders.blocks && sim.orders.phase === 'choose' && port.runs, edge = LIFTS.some(l => l.edge);
+  const L = sim.lv, home = sim.over || !sim.orders.blocks && sim.orders.phase === 'choose', edge = LIFTS.some(l => l.edge);
   const part = (name, ...li) => `<details><summary>${name}</summary><ul>${li.filter(x => x).map(x => `<li>${x}</li>`).join('')}</ul></details>`;
   modal(`<h1>遊び方</h1><p>知りたい項目を押すと開きます。</p>`
     + part('予定と報酬', '<b>爆弾</b>：黄色の時間帯の間に、その発数だけ飛ばす。', '<b>敵襲</b>：来た時に、機銃弾を積んだ機体がその数だけ上空にいれば撃退。2機分上げておくと、時刻が早く分かる。', '全て達成すると倍率が上がる。5回目からは、堅実を選ぶと下がる。', '被弾3回で強制終了し、倍率の上乗せを失う。機体を失うと1機−500。', '「帰投する」を選び、上空の全機を降ろすと報酬が確定。')
@@ -563,7 +562,7 @@ function help() {
     + part('機体の移動と格納庫', '前へは自走、後ろへは人が押すので時間がかかる。', '「後部へ並べ直す」で、前の機体をまとめて押し戻す。', 'エレベーターの「格納庫へ」にドラッグすると下り、右の一覧から甲板へドラッグすると上がる。', '格納庫は整備が速く、爆弾を揚げる手間もない。', edge && '舷側の台は、発着艦の最中でも動かせる。機体を載せたまま待機もできる。')
     + part('母港でできること', '<b>改装</b>：稼いだ金で艦を強化。', '<b>飛行隊</b>：機体を買い、何を何機積むかを選ぶ。', '<b>甲板の塗り直しと台の移設</b>（改装の中）：機体の置き場所、通路、滑走の線を無料で変えられる。エレベーターと弾の置き場の移設は有料。')
     + part('画面の見方', '上の時間軸：黄色の帯が攻撃を出せる時間、赤い▼が敵襲、白い線が今。緑の「↓3・5」は、3番機と5番機が帰ってくる時刻。', '甲板の線：水色は自走、黄は人力、白は予約、橙は待ち。', '「支障エリア」：発着艦の邪魔になる範囲。赤い輪が、待たせている原因。')
-    + part('キー操作', 'Space：一時停止（停止中も指示できる）', `K：発艦　L：着艦　S：緊急発艦${L.cat ? '　C：カタパルト' : ''}　R：並べ直し`, 'V：視点　Z：支障エリア　N：経路の網　ホイール：拡大')
+    + part('キー操作', 'Space：一時停止（停止中も指示できる）', `K：発艦　L：着艦　S：緊急発艦${L.cat ? '　C：カタパルト' : ''}　R：並べ直し`, 'V：視点　Z：支障エリア　N：経路の網　ホイール：カーソルの所へ寄る・引く', '何もない所をドラッグ：見る場所を動かす')
     + `<button data-g="${home ? 'port' : 'start'}" style="margin-top:14px">${home ? '母港へ' : sim.t > 0 ? 'ゲームに戻る' : '始める'}</button>`);
 }
 let last = performance.now();
@@ -579,6 +578,6 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
-window.game = { sim, view }; refit(); port.runs ? harbor() : intro();
+window.game = { sim, view }; refit(); harbor();
 requestAnimationFrame(frame);
 </script></html>

@@ -53,7 +53,9 @@ export const stopsLanding = (k, lv) => !fixed(k) && !lv.angle && SPOTS[k].x < 0 
 export const LOADS = { gun: { name: '機銃弾', hoist: 8, fit: 8 }, bomb: { name: '爆弾', hoist: 18, fit: 14 } };
 export const RACK_MAX = 4, MIN_FUEL = 50;
 const AHEAD = 16; // 動いている機体が、自分の前に押さえておく長さ(m)。ノード2個ぶんほど
-const T = { burn: 0.5, home: 50, minMission: 45, approach: 12, commit: 5, rollout: 3, fold: 5, spread: 3, run: 6, hook: 2, reload: 25, push: 6, tow: 9, taxi: 12, lift: 6, shift: 2, drive: 15, walk: 10, pump: 5 };
+const T = { burn: 0.5, home: 50, minMission: 45, approach: 12, commit: 5, rollout: 3, fold: 5, spread: 3, run: 6, hook: 2, reload: 25, push: 6, tow: 9, taxi: 12, lift: 6, shift: 2, drive: 15, walk: 10, pump: 5, shot: 0.85 }; // shot: 射出の滑走
+const PREP = [['hook', 2.3], ['clear', 1.4], ['power', 1.1], ['signal', 1.1]], HOOKED = 3.7, MUSTER = 6.6; // MUSTER: 射出の係が通路から出て揃うまでの秒数
+// 翼が開いた後の手順と秒数。綱を掛ける、退避、全開、合図からの一拍 HOOKED: 退避が済むまで
 export const TIMES = T;
 // 等級ごとの強み。tank: 燃料の容量(白=1) gun: 敵襲で何機分働くか bomb: 爆弾何発分か
 const CRAFT = { '': { tank: 1, gun: 1, bomb: 1 }, g: { tank: 1.6, gun: 1, bomb: 1 }, f: { tank: 1.6, gun: 2, bomb: 1 }, a: { tank: 1.6, gun: 1, bomb: 2 } };
@@ -271,7 +273,8 @@ export function liftNotes(lv) {
 export class Sim {
   constructor(rng, lv = {}) {
     layout(lv); this.lv = lv; this.cap = inside(lv); this.liftTime = T.lift - 1.5 * (lv.lift || 0);
-    this.catOn = false; this.catT = { C: 0, C2: 0 }; // カタパルトを使うか、それぞれ次に撃てるまでの秒数
+    this.catOn = false; this.catT = { C: 0, C2: 0 }; this.crew = { C: 0, C2: 0 }; // crew: 射出の係がどこまで出てきたか。0で通路、1で揃う
+    // カタパルトを使うか、それぞれ次に撃てるまでの秒数
     this.t = 0; this.orders = new Orders(this, rng); this.accept = false; this.launching = false; this.launchWhy = ''; this.over = false; this.nextOp = 1;
     this.limit = 0; this.broken = {}; // limit: 試験用の打ち切り時刻 broken: 損傷した置き場所と直る時刻
     this.stats = { gun: 0, bomb: 0, landed: 0, lost: 0, waveoff: 0 };
@@ -557,15 +560,20 @@ export class Sim {
   // カタパルトに載っている機体を撃ち出す。載せるのは移動の指示で、自動では呼ばない
   stepCatapult(dt) {
     for (const k of CATS) {
-      this.catT[k] = Math.max(0, this.catT[k] - dt);
+      this.catT[k] = Math.max(0, this.catT[k] - dt); this.crew[k] = Math.max(0, Math.min(1, this.crew[k] + (this.catUser(k) ? dt : -dt) / MUSTER));
       if (this.catOn && this.has(k)) this.workCat(k);
     }
+  }
+  // そのカタパルトを使う機体。撃ち出し中、載っている、これから載る、の順に探す。係はこれを見て出てくる
+  catUser(k) {
+    const z = SPOTS[k]?.z, P = this.planes;
+    return P.find(p => p.state === 'launch' && p.cat && Math.abs(p.z - z) < 1) || P.find(p => p.state === 'deck' && p.spot === k) || P.find(p => p.state === 'deck' && this.plannedSpot(p) === k);
   }
   workCat(k) {
     const p = this.occupant(k);
     if (p?.state !== 'deck') return;
     const b = this.unready(p) || (k !== 'C2' && this.planes.some(q => q.scramble) ? '緊急発艦が先' : this.catBlock(p)); if (b) { p.why = `射出待ち：${b}`; return; }
-    Object.assign(p, { state: 'launch', phase: 'spread', t: 0, curve: false, roll: false, cat: true, alert: false });
+    Object.assign(p, { state: 'launch', phase: 'spread', t: 0, curve: false, roll: false, cat: true, alert: false, prep: 0, stage: '' });
   }
   // その機体にとって、通れない所とその理由。ひとつの道選びの間だけ使う
   // strict: 後ろについて行かず、残りの通り道を丸ごと避ける相手
@@ -1000,14 +1008,21 @@ export class Sim {
       case 'launch':
         if (p.phase === 'spread') {
           p.wing = Math.min(1, p.wing + dt / T.spread);
-          if (p.cat ? !this.catOn : !this.launching && (p.roll || !p.curve)) { p.state = 'deck'; break; } // 中止。翼をたたみ直す
+          if (p.cat ? !this.catOn && p.stage !== 'signal' : !this.launching && (p.roll || !p.curve)) { p.state = 'deck'; break; } // 中止。翼をたたみ直す
           p.held = false; if (p.wing < 1) break;
+          if (p.cat) { // 手順を1つずつ踏む。綱掛けと退避は、艦首が空くのを待つ間にも進める
+            if (!p.prep && this.crew[p.spot] < 1) { p.why = '射出の係が揃うのを待つ'; break; }
+            p.prep += dt; let t = p.prep; p.stage = PREP.find(([, n]) => (t -= n) < 0)?.[0] || 'signal'; if (p.prep < HOOKED) break;
+          }
           const b = p.cat ? this.catBlock(p) : p.curve && !p.roll ? this.scrambleBlock(p) : this.launchBlock(p) || (this.planes.some(q => q !== p && q.state === 'launch' && q.x < 40) ? '前の機が離れるのを待つ' : '');
-          if (b) { p.why = b; p.held = true; if (b === CROSSING) this.clearing = { p, t: this.t }; break; } // 出られない間は、人や車両が前を渡ってよい
-          if (p.cat) this.catT[p.spot] = T.reload;
+          if (b) { p.why = b; p.held = true; if (p.cat) { p.prep = HOOKED - 0.01; p.stage = 'clear'; } if (b === CROSSING) this.clearing = { p, t: this.t }; break; } // 出られない間は、人や車両が前を渡ってよい
+          if (p.cat) { // 全開にし、士官の合図から一拍置いて撃ち出す。合図の後は止められない
+            if (p.prep < HOOKED + 2.2) break;
+            this.catT[p.spot] = T.reload - 3; // 手順にかかる時間の一部を、次までの間に含める
+          }
           p.phase = 'run'; p.t = 0; p.x0 = p.x; p.z0 = p.z; p.spot = null; // その場からそのまま滑走
         } else {
-          const d = DECK.half + 8 - p.x0, k = p.t / (T.run * Math.sqrt(d / 160)); p.x = p.x0 + d * k * k;
+          const d = DECK.half + 8 - p.x0, k = p.t / (p.cat ? T.shot : T.run * Math.sqrt(d / 160)); p.x = p.x0 + d * k * k;
           if (p.curve) p.z = launchZ({ x: p.x0, z: p.z0, role: p.roll ? 'run' : 'alert' }, p.x); // 寄りながら加速
           if (k >= 1) {
             p.state = 'air'; p.t = 0; p.order = null; p.recall = p.spare = p.fought = false; this.stats[p.load]++;

@@ -1,6 +1,6 @@
 // 改装の一覧と、母港の貯金・改装の保存。?save=名前 で別の保存を使う(確認用)
 import { crew, capacity } from './sim.js';
-// 艦載機の機種。lv.air は空母に積んでいる機体の印の並び、保存の base は基地に置いてある機数。強みの中身は sim.js の CRAFT
+// 艦載機の機種。lv.air は空母に積んでいる機体の印の並び、保存の base は陸の格納庫に残してある機数。強みの中身は sim.js の CRAFT
 export const RANKS = { '': { name: 'ヘルキャット', color: 0xe8e6dc, price: 3000 }, g: { name: 'コルセア', color: 0x4fae5a, price: 6000 }, f: { name: 'パンサー', color: 0x3f8fe0, price: 13000 }, a: { name: 'スカイレイダー', color: 0x3f8fe0, price: 13000 } };
 export const MOVE = 8000, MAG_MOVE = 3000; // 台を1基、弾の置き場を動かす工事費
 // site: 場所を決める工事。買うのは「甲板の塗り直し」で決めた時
@@ -39,7 +39,7 @@ export function load() {
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* 保存できない環境でも遊べる */ } }
 // 今買えるもの。買い切ったものは出さない
 export function offers(s) { return UPGRADES.map(u => ({ u, n: (s.lv[u.id] || 0) + 1 })).filter(({ u, n }) => n <= u.cost.length && (!u.need || u.need(s.lv, n))).map(({ u, n }) => ({ ...u, text: u.text.call ? u.text(n) : u.text, n, price: u.cost[n - 1] })); }
-// 空母に積む・基地へ降ろす・買う。降ろした機体の番号・場所・兵装は gaps に控え、次に積む機体が引き継ぐ
+// 空母に積む・陸へ降ろす・買う。降ろした機体の番号・場所・兵装は gaps に控え、次に積む機体が引き継ぐ
 const gaps = [], put = (l, i, v) => { const a = [...l]; while (a.length < i) a.push(null); a.splice(i, 0, v); return a; }, cut = (l, i) => l && l.filter((_, k) => k !== i);
 export function embark(s, r) {
   const air = crew(s.lv), n = s.base?.[r] || 0; if (!n || air.length >= capacity(s.lv)) return false;

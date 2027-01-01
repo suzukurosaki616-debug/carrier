@@ -1,5 +1,8 @@
 // 改装画面の乾ドック。艦の水面から下と、ドックの景色を作る。甲板の高さが y=0、岸壁の上面が y=-8、ドックの底が y=FLOOR
 import * as THREE from './lib/three.module.min.js';
+import { person } from './people.js';
+import { Kit } from './kit.js';
+import { asMesh, place, truck, pile, crane } from './props.js';
 const FLOOR = -34, KEEL = -30, WATER = -16.4;
 
 // 水線での船体の半幅。view.js の船体の輪郭と同じ形
@@ -58,27 +61,10 @@ export function buildDock({ mesh, box, mat, M, seaTex }) {
     box(540, 0.3, 3, wet, 124, -7.9, s * z, g); for (const a of [-0.8, 0.8]) box(540, 0.45, 0.25, M.steel, 124, -7.6, s * z + a, g);
     for (let x = -142; x < 390; x += 4) box(0.9, 0.12, 3.6, wood, x, -7.8, s * z, g).castShadow = false;
   }
-  const beam = (p, a, b, w, m) => { // 2点を結ぶ部材
-    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), o = box(w, w, A.distanceTo(B), m, 0, 0, 0, p); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), B.clone().sub(A).normalize()); return o;
-  };
-  g.userData.cranes = [[-96, 1, 0.5], [28, 1, -0.35], [118, 1, 0.4], [-112, -1, 0.5], [128, -1, -0.5]].map(([x, s, turn], i) => {
-    const c = new THREE.Group(), Y = M.yellow; c.position.set(x, -7.4, s * 64); g.add(c);
-    for (const a of [-9, 9]) for (const b of [-10, 10]) { beam(c, [a, 1, b], [a * 0.6, 34, b * 0.45], 1.9, Y); box(5, 1.8, 2, M.dark, a, 0.9, b, c); }
-    for (const b of [-10, 10]) { beam(c, [-8.4, 6, b * 0.9], [8.4, 6, b * 0.9], 1.2, Y); beam(c, [-8.2, 7, b * 0.89], [6.2, 26, b * 0.58], 0.7, Y); beam(c, [8.2, 7, b * 0.89], [-6.2, 26, b * 0.58], 0.7, Y); }
-    for (const a of [-1, 1]) beam(c, [a * 6.7, 22, -6.4], [a * 6.7, 22, 6.4], 1, Y);
-    box(14, 2.4, 12, Y, 0, 35, 0, c); mesh(new THREE.CylinderGeometry(4.6, 4.6, 2, 20), M.dark, 0, 37, 0, c);
-    const top = new THREE.Group(); top.position.y = 38; top.rotation.y = (s < 0 ? Math.PI : 0) + turn; c.add(top); // 腕は -z 向き。艦の側へ伸びる
-    box(9, 8, 17, M.steel, 0, 4, 3, top); box(9.6, 5, 6, M.dark, 0, 4, 13.5, top); box(3.4, 4, 4, M.glass, 5, 5, -5.5, top);
-    for (const a of [-1, 1]) beam(top, [a * 2.6, 8, 5], [a * 1.3, 27, 3], 0.8, Y); box(4, 1, 1.4, Y, 0, 27, 3, top);
-    const at = (k, a, up) => [a * 2.4 * (1 - 0.7 * k), 6 + 38 * k + (up ? 3 - 1.8 * k : 0), -5 - 51 * k], N = 13; // 腕の骨組み
-    for (const a of [-1, 1]) { for (const up of [0, 1]) beam(top, at(0, a, up), at(1, a, up), 0.5, Y); for (let k = 0; k < N; k++) beam(top, at(k / N, a, k % 2), at((k + 1) / N, a, 1 - k % 2), 0.28, Y); }
-    for (let k = 0; k <= N; k += 2) beam(top, at(k / N, -1, 1), at(k / N, 1, 1), 0.28, Y);
-    beam(top, [0, 27, 3], at(1, 0, 1), 0.25, M.dark); box(0.3, 30, 0.3, M.dark, 0, 29, -56, top); box(2, 2.4, 2, M.red, 0, 13, -56, top);
-    return { c, top, turn: top.rotation.y, i };
-  });
+  g.userData.cranes = [[-96, 1, 0.5], [28, 1, -0.35], [118, 1, 0.4], [-112, -1, 0.5], [128, -1, -0.5]].map(([x, s, turn], i) => { const { c, top } = crane(); c.position.set(x, -7.4, s * 64); top.rotation.y = (s < 0 ? Math.PI : 0) + turn; g.add(c); return { c, top, turn: top.rotation.y, i }; });
   // 資材と人
   const r = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1;
-  for (let i = 0; i < 26; i++) { const w = 2 + r(i, 1) * 5, h = 1 + r(i, 2) * 2.5; box(w, h, 2 + r(i, 3) * 3, [wood, M.steel, rust, M.green][i % 4], -120 + r(i, 4) * 250, i % 2 ? -8 + h / 2 : FLOOR + h / 2, i % 2 ? -84 - r(i, 5) * 40 : (i % 4 ? -1 : 1) * (19 + r(i, 5) * 8), g); }
-  for (let i = 0; i < 34; i++) { const up = i % 3 === 0, x = -110 + r(i, 6) * 235, y = up ? -8 : FLOOR, z = (r(i, 7) < 0.65 ? -1 : 1) * (up ? 49 + r(i, 8) * 8 : 16 + r(i, 8) * 11); mesh(new THREE.CapsuleGeometry(0.35, 0.9, 3, 8), [M.green, M.steel, M.yellow][i % 3], x, y + 0.8, z, g); mesh(new THREE.SphereGeometry(0.32, 8, 6), M.yellow, x, y + 1.8, z, g); }
+  const load = new Kit(); for (let i = 0; i < 26; i++) pile(load, i, -120 + r(i, 4) * 250, i % 2 ? -8 : FLOOR, i % 2 ? -84 - r(i, 5) * 40 : (i % 4 ? -1 : 1) * (20 + r(i, 5) * 6), n => r(i, n)); place(load, truck(0x55704f, 'stake'), -30, -8, -90, 0.4, 1.4); place(load, truck(0x7d8990, 'cover'), 52, -8, -96, -2.6, 1.4); asMesh(load, g);
+  for (let i = 0; i < 34; i++) { const up = i % 3 === 0, x = -110 + r(i, 6) * 235, y = up ? -8 : FLOOR, z = (r(i, 7) < 0.65 ? -1 : 1) * (up ? 49 + r(i, 8) * 8 : 16 + r(i, 8) * 11); person([0x55704f, 0x7d8990, 0xe0ac2c][i % 3], ['walkA', 'stand', 'work', 'hips', 'walkB', 'crouch', 'point', 'note'][i % 8], g, x, y, z, r(i, 9) * 6.28, i).scale.setScalar(1.15); }
   return g;
 }
