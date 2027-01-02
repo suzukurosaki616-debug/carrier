@@ -811,7 +811,12 @@ export class Sim {
   side(p, kind) {
     if (kind === 'push') { const l = this.padOf(p) || this.docking(p); return l?.edge ? { x: p.x, z: p.z - l.at.s * 5 } : { x: p.x + 5, z: p.z }; }
     // 機体の端に寄りすぎると、隣を通る機体の邪魔になる
-    return { x: p.x + (kind === 'fuel' ? -3 : 3), z: p.z + (p.z > 0 ? -4 : p.z === DECK.line ? 3.9 : 4.5) };
+    const dx = kind === 'fuel' ? -3 : 3, dz = p.z > 0 ? -4 : p.z === DECK.line ? 3.9 : 4.5, home = { x: p.x + dx, z: p.z + dz };
+    // そこが滑走エリアにかかるなら、機体の反対側か、尾部か機首の脇で作業する。機体そのものがふさいでいる道は気にしない
+    const fly = Object.keys(SPOTS).filter(k => ['run', 'alert'].includes(role(k)) && k !== p.spot).map(k => SPOTS[k]).filter(s => !onRun(p, s)), hit = q => fly.some(s => q.x > s.x - 6 && inWing(s, q.x, q.z));
+    if (!hit(home)) return home;
+    const near = (o, q, a, b) => Math.abs(o.x - q.x) < a && Math.abs(o.z - q.z) < b, ok = q => !hit(q) && Math.abs(q.z) < deckHalf(this.lv, Math.sign(q.z) || 1, q.x, 1) - 1 && !near(MAG, q, MAG.w / 2 + 1, MAG.d / 2 + 1) && !LIFTS.some(l => near(l, q, 7.5, 6)) && !Object.entries(SPOTS).some(([k, s]) => k !== p.spot && !fixed(k) && near(s, q, 5, 3));
+    return [[dx, -dz], [2 * dx, -dz / 2], [2 * dx, 0], [-2 * dx, 0]].map(([a, b]) => ({ x: p.x + a, z: p.z + b })).find(ok) || home;
   }
   go(v, to) {
     const D = MAG.d / 2 + 1.4, W = MAG.w / 2 + 1.4; v.path = [];
